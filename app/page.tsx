@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuthenticator } from "@aws-amplify/ui-react";
 import { useState, useEffect } from "react";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
@@ -23,9 +24,9 @@ export default function App() {
     });
   }
     
+  const { user, signOut } = useAuthenticator();
 
-  
-  const { signOut } = useAuthenticator();
+
   useEffect(() => {
     listTodos();
   }, []);
@@ -41,15 +42,14 @@ export default function App() {
     
     return (
     <main>
-      <h1>My todos</h1>
+      <h1>{user?.signInDetails?.loginId}'s todos</h1>
+      <button onClick={signOut}>Sign out</button>
       <button onClick={createTodo}>+ new</button>
       <ul>
-        {todos.map(todo => <li
-          onClick={() => deleteTodo(todo.id)}
-          key={todo.id}>
-          {todo.content}
-        </li>)}
-      </ul> 
+        {todos.map((todo) => (
+          <li key={todo.id}>{todo.content}</li>
+        ))}
+      </ul>
       <div>
         🥳 App successfully hosted. Try creating a new todo.
         <br />
