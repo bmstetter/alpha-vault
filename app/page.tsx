@@ -3,11 +3,13 @@
 import { useState, useEffect } from "react";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-// import "./../app/app.css";
+import "./../app/app.css";
 import { Amplify } from "aws-amplify";
 import outputs from "@/amplify_outputs.json";
 import "@aws-amplify/ui-react/styles.css";
-import Navbar from "@/components/navbar";
+import Header from "@/components/Header"; // your Amplify UI navbar
+import MainContent from "@/components/MainContent"; // QR Generator
+import Footer from "@/components/Footer"; // Your footer component
 
 Amplify.configure(outputs);
 
@@ -36,8 +38,10 @@ export default function App() {
   }
     
     return (
-    <main>
-      <Navbar />
+     <main>
+      <Header />     
+      <MainContent />    
+      <Footer />         
     </main>
   )
 }
