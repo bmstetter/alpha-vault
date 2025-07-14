@@ -1,13 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faChartLine,
-  faUserSlash,
-  faShoppingCart,
-  faHome,
-  faUserShield,
-  faArrowRight,
-} from '@fortawesome/free-solid-svg-icons';
+import { faChartLine, faUserSlash, faShoppingCart,faHome, faUserShield, faArrowRight, } from '@fortawesome/free-solid-svg-icons';
+
 
 
 
