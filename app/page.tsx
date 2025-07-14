@@ -8,7 +8,8 @@ import "./../app/app.css";
 import { Amplify } from "aws-amplify";
 import outputs from "@/amplify_outputs.json";
 import "@aws-amplify/ui-react/styles.css";
-import Header from "@/components/Header";
+import StagingBar from "@/components/StagingBar";
+import TopNavBar from "@/components/TopNavBar";
 
 
 Amplify.configure(outputs);
@@ -43,7 +44,8 @@ export default function App() {
     
     return (
     <main>
-      <Header />
+    <StagingBar />
+    <TopNavBar />
     </main>
   );
 }
