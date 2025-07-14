@@ -7,9 +7,7 @@ import "./../app/app.css";
 import { Amplify } from "aws-amplify";
 import outputs from "@/amplify_outputs.json";
 import "@aws-amplify/ui-react/styles.css";
-import Header from "@/components/Header"; // your Amplify UI navbar
 import MainContent from "@/components/MainContent"; // QR Generator
-import Footer from "@/components/Footer"; // Your footer component
 
 Amplify.configure(outputs);
 
@@ -38,10 +36,8 @@ export default function App() {
   }
     
     return (
-     <main>
-      <Header />     
-      <MainContent />    
-      <Footer />         
+     <main>   
+      <MainContent />           
     </main>
   )
 }
