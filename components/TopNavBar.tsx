@@ -3,10 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChartLine, faUserSlash, faShoppingCart,faHome, faUserShield, faArrowRight, } from '@fortawesome/free-solid-svg-icons';
 
 
-
-
-
-
 const TopNavBar: React.FC = () => {
     return(
     <>
