@@ -7,7 +7,8 @@ import "./../app/app.css";
 import { Amplify } from "aws-amplify";
 import outputs from "@/amplify_outputs.json";
 import "@aws-amplify/ui-react/styles.css";
-import MainContent from "@/components/MainContent"; // QR Generator
+import TopNavBar from "@/components/TopNavBar";
+import MainContent from "@/components/MainContent";
 
 Amplify.configure(outputs);
 
@@ -36,7 +37,8 @@ export default function App() {
   }
     
     return (
-     <main>   
+     <main>
+      <TopNavBar />   
       <MainContent />           
     </main>
   )
