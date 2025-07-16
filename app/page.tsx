@@ -11,6 +11,7 @@ import "@aws-amplify/ui-react/styles.css";
 import StagingBar from "@/components/StagingBar";
 import TopNavBar from "@/components/TopNavBar";
 import MainContent from "@/components/MainContent";
+import Footer from "@/components/Footer"
 
 Amplify.configure(outputs);
 
@@ -47,6 +48,7 @@ export default function App() {
     <StagingBar />
     <TopNavBar />
     <MainContent />
+    <Footer />
     </main>
   );
 }
