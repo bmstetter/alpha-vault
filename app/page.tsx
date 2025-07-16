@@ -8,13 +8,9 @@ import "./../app/app.css";
 import { Amplify } from "aws-amplify";
 import outputs from "@/amplify_outputs.json";
 import "@aws-amplify/ui-react/styles.css";
-<<<<<<< HEAD
 import StagingBar from "@/components/StagingBar";
 import TopNavBar from "@/components/TopNavBar";
-
-=======
-import MainContent from "@/components/MainContent"; // QR Generator
->>>>>>> b57d26e (added MainContent component)
+import MainContent from "@/components/MainContent";
 
 Amplify.configure(outputs);
 
@@ -47,14 +43,10 @@ export default function App() {
   }
     
     return (
-<<<<<<< HEAD
     <main>
     <StagingBar />
     <TopNavBar />
-=======
-     <main>   
-      <MainContent />           
->>>>>>> b57d26e (added MainContent component)
+    <MainContent />
     </main>
   );
 }

@@ -1,50 +1,51 @@
-import React, { useState, useRef, useEffect } from "react";
-import QRious from "qrious";
+import React, { useState, useEffect } from "react";
+import QRCode from "qrcode";
 
 const MainContent: React.FC = () => {
   const [url, setUrl] = useState("");
-  const [showQr, setShowQr] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [showMessageBox, setShowMessageBox] = useState(false);
   const [messageText, setMessageText] = useState("");
-  const qrRef = useRef<HTMLDivElement>(null);
-  const qrInstanceRef = useRef<QRious | null>(null);
 
   useEffect(() => {
-    if (showQr && qrRef.current) {
-      if (!qrInstanceRef.current) {
-        const canvas = qrRef.current.querySelector("canvas");
-        if (canvas) {
-          qrInstanceRef.current = new QRious({
-            element: canvas,
-            size: 128,
-            value: url,
-            level: "H",
-            background: "#fff",
-            foreground: "#000",
-          });
-        }
-      } else {
-        qrInstanceRef.current.value = url;
-      }
+    if (qrDataUrl) {
     }
-  }, [showQr, url]);
+  }, [qrDataUrl]);
 
-  const handleGenerateClick = () => {
+  const handleGenerateClick = async () => {
     if (url.trim() === "") {
       setMessageText("Please enter a valid URL.");
       setShowMessageBox(true);
-      setShowQr(false);
+      setQrDataUrl(null);
       return;
     }
+
     try {
-      new URL(url.trim());
+      new URL(url.trim()); // validate URL
     } catch {
       setMessageText("Invalid URL format.");
       setShowMessageBox(true);
-      setShowQr(false);
+      setQrDataUrl(null);
       return;
     }
-    setShowQr(true);
+
+    try {
+      const dataUrl = await QRCode.toDataURL(url.trim(), {
+        errorCorrectionLevel: "H",
+        width: 128,
+        margin: 2,
+        color: {
+          dark: "#000000",
+          light: "#ffffff"
+        }
+      });
+      setQrDataUrl(dataUrl);
+    } catch (err) {
+      console.error(err);
+      setMessageText("Failed to generate QR Code.");
+      setShowMessageBox(true);
+      setQrDataUrl(null);
+    }
   };
 
   const handleCopyUrl = async () => {
@@ -98,13 +99,13 @@ const MainContent: React.FC = () => {
           </div>
 
           <div className="qr-output custom-scrollbar">
-            {showQr ? (
+            {qrDataUrl ? (
               <>
                 <p className="url-display">
                   Your URL: <span>{url}</span>
                 </p>
-                <div className="qr-code" ref={qrRef}>
-                  <canvas />
+                <div className="qr-code">
+                  <img src={qrDataUrl} alt="QR Code" />
                 </div>
                 <button className="copy-btn" onClick={handleCopyUrl}>
                   Copy URL
