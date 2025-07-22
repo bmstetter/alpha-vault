@@ -62,14 +62,6 @@ const MainContent: React.FC = () => {
   return (
     <>
       <main className="main-content">
-        <header className="header">
-          <img
-            src="https://placehold.co/150x40/000000/FFFFFF?text=Delinea"
-            alt="Delinea Logo"
-            className="delinea-logo"
-          />
-          <p className="header-subtitle">Securing identities at every interaction</p>
-        </header>
 
         <section className="qr-generator">
           <div className="breadcrumb">

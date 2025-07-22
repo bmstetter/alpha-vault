@@ -8,7 +8,7 @@ const TopNavBar: React.FC = () => {
     <>
     <nav className="nav-bar">
         <div className="nav-left">
-          <img src="/ericksonlogo.png" alt="Erickson Senior Living Logo" className="logo" />
+          <img src="/ericksonlogo.png" alt="Erickson Logo" className="logo" />
           <span className="nav-title">QR Code Generator</span>
         </div>
 
