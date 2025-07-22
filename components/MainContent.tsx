@@ -6,6 +6,9 @@ const MainContent: React.FC = () => {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [showMessageBox, setShowMessageBox] = useState(false);
   const [messageText, setMessageText] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [expirationDate, setExpirationDate] = useState("");
+
 
   useEffect(() => {
     if (qrDataUrl) {
@@ -17,7 +20,7 @@ const MainContent: React.FC = () => {
       setMessageText("Please enter a valid URL.");
       setShowMessageBox(true);
       setQrDataUrl(null);
-      return;
+      return; 
     }
 
     try {
@@ -28,6 +31,26 @@ const MainContent: React.FC = () => {
       setQrDataUrl(null);
       return;
     }
+    
+if (startDate && expirationDate) {
+    const start = new Date(startDate);
+    const end = new Date(expirationDate);
+    const now = new Date();
+    if (end <= start) {
+      setMessageText("Expiration date must be after the start date.");
+      setShowMessageBox(true);
+      setQrDataUrl(null);
+      return;
+    }
+    
+if (end <= now) {
+      setMessageText("Expiration date must be in the future.");
+      setShowMessageBox(true);
+      setQrDataUrl(null);
+      return;
+    }
+
+  }
 
     try {
       const dataUrl = await QRCode.toDataURL(url.trim(), {
@@ -89,6 +112,23 @@ const MainContent: React.FC = () => {
               Make QR Code
             </button>
           </div>
+          <label htmlFor="start-date">Start Date: </label>
+        <input
+          type="date"
+          className="date-input"    
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          placeholder="Start Date"
+/>
+<label htmlFor="expiration-date">Expiration Date: </label>
+        <input
+        type="date"
+        className="date-input"
+        value={expirationDate}
+        onChange={(e) => setExpirationDate(e.target.value)}
+        placeholder="Expiration Date"
+/>
+
 
           <div className="qr-output custom-scrollbar">
             {qrDataUrl ? (

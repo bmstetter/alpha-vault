@@ -1,9 +1,13 @@
 import { defineBackend } from '@aws-amplify/backend';
 import { auth } from './auth/resource.js';
 import { data } from './data/resource.js';
-import { Amplify } from "aws-amplify";
 
-defineBackend({
-  auth,
-  data,
+const backend = defineBackend({
+  data
 });
+
+const { cfnResources } = backend.data.resources;
+
+for (const table of Object.values(cfnResources.amplifyDynamoDbTables)) {
+  table.pointInTimeRecoveryEnabled = true;
+}

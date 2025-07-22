@@ -11,37 +11,48 @@ import "@aws-amplify/ui-react/styles.css";
 import StagingBar from "@/components/StagingBar";
 import TopNavBar from "@/components/TopNavBar";
 import MainContent from "@/components/MainContent";
-import Footer from "@/components/Footer"
+import Footer from "@/components/Footer";
+import { ApiKey } from "aws-cdk-lib/aws-apigateway";
+import { userAgent } from "next/server";
 
 Amplify.configure(outputs);
 
 const client = generateClient<Schema>();
+
+
+
   
 export default function App() {
-  const [todos, setTodos] = useState<Array<Schema["Todo"]["type"]>>([]);
-
-  function listTodos() {
-    client.models.Todo.observeQuery().subscribe({
-      next: (data) => setTodos([...data.items]),
-              
-    });
-  }
-    
-  const { user, signOut } = useAuthenticator();
+  const [QRCodes, setQRCodes] = useState<Schema["QRCode"]["type"][]>([]);
 
 
-  useEffect(() => {
-    listTodos();
+useEffect(() => {
+    const fetchQRCodes = async () => {
+      const { data, errors } = await client.models.QRCode.list();
+      if (data) setQRCodes(data);
+      if (errors) console.error(errors);
+    };
+
+fetchQRCodes();
   }, []);
 
-  function createTodo() {
-    client.models.Todo.create({
-      content: window.prompt("Todo content"),
-    });
-  }
-  function deleteTodo(id: string) {
-    client.models.Todo.delete({ id })
-  }
+    
+  // const { user, signOut } = useAuthenticator();
+
+
+  // useEffect(() => {
+  //   listTodos();
+  // }, []);
+
+  // function createTodo() {
+  //   client.models.Todo.create({
+  //     content: window.prompt("Todo content"),
+  //   });
+  // }
+  // function deleteTodo(id: string) {
+  //   client.models.Todo.delete({ id })
+// }
+// const { data: todos } = await client.models.Todo.list()
     
     return (
     <main>
@@ -49,6 +60,22 @@ export default function App() {
     <TopNavBar />
     <MainContent />
     <Footer />
+    
+
+    
+<ul>
+        {QRCodes.map((qr) => (
+          <li key={qr.id}>
+            <strong>{qr.text}</strong>
+            {qr.imageUrl && (
+              <div>
+                <img src={qr.imageUrl} alt="QR Code" width={100} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
     </main>
   );
-}
+};
