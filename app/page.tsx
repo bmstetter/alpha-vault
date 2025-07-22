@@ -64,17 +64,16 @@ fetchQRCodes();
 
     
 <ul>
-        {QRCodes.map((qr) => (
-          <li key={qr.id}>
-            <strong>{qr.text}</strong>
-            {qr.imageUrl && (
-              <div>
-                <img src={qr.imageUrl} alt="QR Code" width={100} />
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+        
+{QRCodes.map((qr) => (
+    <li key={qr.id}>
+      <strong>{qr.text}</strong>
+      {qr.startDate && <p>Start: {new Date(qr.startDate).toLocaleDateString()}</p>}
+      {qr.endDate && <p>Expires: {new Date(qr.endDate).toLocaleDateString()}</p>}
+      {qr.useCase && <p>Use Case: {qr.useCase}</p>}
+    </li>
+  ))}
+</ul>
 
     </main>
   );

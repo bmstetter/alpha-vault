@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
+import {generateClient} from "aws-amplify/data";
+import type {Schema} from "@/amplify/data/resource";
+
+const client = generateClient<Schema>();
 
 const MainContent: React.FC = () => {
   const [url, setUrl] = useState("");
@@ -62,7 +66,15 @@ if (end <= now) {
           light: "#ffffff"
         }
       });
-      setQrDataUrl(dataUrl);
+    
+      
+await client.models.QRCode.create({
+      text: url.trim(),
+      useCase: 'Generated via frontend',
+      startDate: startDate ? new Date(startDate).toISOString() : undefined,
+      endDate: expirationDate ? new Date(expirationDate).toISOString() : undefined,
+    });
+setQrDataUrl(dataUrl);
     } catch (err) {
       console.error(err);
       setMessageText("Failed to generate QR Code.");
@@ -70,6 +82,7 @@ if (end <= now) {
       setQrDataUrl(null);
     }
   };
+  
 
   const handleCopyUrl = async () => {
     try {

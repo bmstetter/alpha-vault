@@ -3,7 +3,8 @@ import { auth } from './auth/resource.js';
 import { data } from './data/resource.js';
 
 const backend = defineBackend({
-  data
+  auth,
+  data,
 });
 
 const { cfnResources } = backend.data.resources;
