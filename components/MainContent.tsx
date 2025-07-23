@@ -1,24 +1,36 @@
 import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
+import {generateClient} from "aws-amplify/data";
+import type {Schema} from "@/amplify/data/resource";
+
+
+const client = generateClient<Schema>();
+
 
 const MainContent: React.FC = () => {
   const [url, setUrl] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [showMessageBox, setShowMessageBox] = useState(false);
   const [messageText, setMessageText] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [expirationDate, setExpirationDate] = useState("");
+
+
 
   useEffect(() => {
     if (qrDataUrl) {
     }
   }, [qrDataUrl]);
 
+
   const handleGenerateClick = async () => {
     if (url.trim() === "") {
       setMessageText("Please enter a valid URL.");
       setShowMessageBox(true);
       setQrDataUrl(null);
-      return;
+      return; 
     }
+
 
     try {
       new URL(url.trim()); // validate URL
@@ -28,6 +40,27 @@ const MainContent: React.FC = () => {
       setQrDataUrl(null);
       return;
     }
+    
+// if (startDate && expirationDate) {
+//     const start = new Date(startDate);
+//     const end = new Date(expirationDate);
+//     const now = new Date();
+//     if (end <= start) {
+//       setMessageText("Expiration date must be after the start date.");
+//       setShowMessageBox(true);
+//       setQrDataUrl(null);
+//       return;
+//     }
+//     if (end <= now) {
+//       setMessageText("Expiration date must be in the future.");
+//       setShowMessageBox(true);
+//       setQrDataUrl(null);
+//       return;
+//     }
+
+
+//   }
+
 
     try {
       const dataUrl = await QRCode.toDataURL(url.trim(), {
@@ -39,7 +72,15 @@ const MainContent: React.FC = () => {
           light: "#ffffff"
         }
       });
-      setQrDataUrl(dataUrl);
+    
+      
+await client.models.QRCode.create({
+      text: url.trim(),
+      useCase: 'Generated via frontend',
+      startDate: startDate ? new Date(startDate).toISOString() : undefined,
+      endDate: expirationDate ? new Date(expirationDate).toISOString() : undefined,
+    });
+setQrDataUrl(dataUrl);
     } catch (err) {
       console.error(err);
       setMessageText("Failed to generate QR Code.");
@@ -47,6 +88,8 @@ const MainContent: React.FC = () => {
       setQrDataUrl(null);
     }
   };
+  
+
 
   const handleCopyUrl = async () => {
     try {
@@ -58,8 +101,7 @@ const MainContent: React.FC = () => {
       setShowMessageBox(true);
     }
   };
-
-  return (
+    return (
     <>
       <main className="main-content">
 
@@ -89,6 +131,23 @@ const MainContent: React.FC = () => {
               Make QR Code
             </button>
           </div>
+          {/* <label htmlFor="start-date">Start Date: </label>
+        <input
+          type="date"
+          className="date-input"    
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          placeholder="Start Date"
+/>
+<label htmlFor="expiration-date">Expiration Date: </label>
+        <input
+        type="date"
+        className="date-input"
+        value={expirationDate}
+        onChange={(e) => setExpirationDate(e.target.value)}
+        placeholder="Expiration Date"
+/> */}
+
 
           <div className="qr-output custom-scrollbar">
             {qrDataUrl ? (

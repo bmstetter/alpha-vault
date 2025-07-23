@@ -21,9 +21,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>      
-        <Authenticator>
+        {/* <Authenticator> */}
           {children}
-        </Authenticator>
+        {/* </Authenticator> */}
       </body>
     </html>
   );

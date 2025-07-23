@@ -1,13 +1,19 @@
 import React from "react";
 
-const StagingBar: React.FC = () => {
-return (
+type StagingBarProps ={
+    stagingVersion: number;
+    path: number;
+    release: number;
+    lastBuild: string; // should be DateTime
+};
+const StagingBar = ({stagingVersion, path, release, lastBuild}:(StagingBarProps)) => {
+    return (
  <div className= "staging-banner">
 <i className="fas fa-exclamation-triangle icon-warning"></i>
-<span>
-    Staging Version: 1.11.2.7 | Path: 25 | Release: 11.3 | Last Build: 7/10/2025, 4:00:52 PM 
-</span>
-</div>
+    <span>
+    StagingVersion: {stagingVersion} | Path: {path} | Release: {release} | Last Build: {lastBuild}
+    </span>
+    </div>
 );
 };
 

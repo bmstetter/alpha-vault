@@ -6,20 +6,24 @@ adding a new "isDone" field as a boolean. The authorization rule below
 specifies that any user authenticated via an API key can "create", "read",
 "update", and "delete" any "Todo" records.
 =========================================================================*/
-const schema = a.schema({
-  Todo: a
-    .model({
-      content: a.string(),
-        }).authorization(allow => [allow.owner()]),
-    });
-    
-
 export type Schema = ClientSchema<typeof schema>;
+
+const schema = a.schema({
+  QRCode: a.model({
+    text: a.string().required(),
+    imageUrl: a.string(),
+    useCase: a.string(),
+      startDate: a.date(),
+      endDate: a.date(),
+  }).authorization((allow) => [allow.publicApiKey()]),
+});
+
+
 
 export const data = defineData({
   schema,
   authorizationModes: {
-    defaultAuthorizationMode: 'userPool',
+    defaultAuthorizationMode: "apiKey",
     apiKeyAuthorizationMode: {
       expiresInDays: 30,
     },
