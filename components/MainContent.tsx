@@ -2,8 +2,9 @@ import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import {generateClient} from "aws-amplify/data";
 import type {Schema} from "@/amplify/data/resource";
+import { getAmplifyClient } from "@/lib/amplify-clients";
 
-const client = generateClient<Schema>();
+
 
 const MainContent: React.FC = () => {
   const [url, setUrl] = useState("");
@@ -11,10 +12,11 @@ const MainContent: React.FC = () => {
   const [showMessageBox, setShowMessageBox] = useState(false);
   const [messageText, setMessageText] = useState("");
   const [startDate, setStartDate] = useState("");
-  const [expirationDate, setExpirationDate] = useState("");
+  const [expirationDate, setExpirationDate] = useState(""); 
 
-
-  useEffect(() => {
+  useEffect(() => { 
+    const client = generateClient<Schema>();
+    
     if (qrDataUrl) {
     }
   }, [qrDataUrl]);
@@ -66,14 +68,15 @@ if (end <= now) {
           light: "#ffffff"
         }
       });
-    
-      
+
+const client = generateClient<Schema>();
+
 await client.models.QRCode.create({
-      text: url.trim(),
-      useCase: 'Generated via frontend',
-      startDate: startDate ? new Date(startDate).toISOString() : undefined,
-      endDate: expirationDate ? new Date(expirationDate).toISOString() : undefined,
-    });
+  text: url.trim(),
+  useCase: 'Generated via frontend',
+  startDate: startDate ? new Date(startDate).toISOString() : undefined,
+  endDate: expirationDate ? new Date(expirationDate).toISOString() : undefined,
+});
 setQrDataUrl(dataUrl);
     } catch (err) {
       console.error(err);

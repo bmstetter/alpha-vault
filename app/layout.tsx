@@ -11,7 +11,6 @@ import outputs from "@/amplify_outputs.json";
 
 const inter = Inter({ subsets: ["latin"] });
 
-Amplify.configure(outputs);
 
 export default function RootLayout({
   children,

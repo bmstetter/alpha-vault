@@ -17,7 +17,6 @@ import { userAgent } from "next/server";
 
 Amplify.configure(outputs);
 
-const client = generateClient<Schema>();
 
 
 
@@ -26,33 +25,34 @@ export default function App() {
   const [QRCodes, setQRCodes] = useState<Schema["QRCode"]["type"][]>([]);
 
 
-useEffect(() => {
+// useEffect(() => {
+//   // const client = generateClient<Schema>();
+//     const fetchQRCodes = async () => {
+//       // const { data, errors } = await client.models.QRCode.list();
+//       if (data) setQRCodes(data);
+//       if (errors) console.error(errors);
+//     };
+                  
+// fetchQRCodes();
+//   }, []);
+
+  useEffect(() => {
     const fetchQRCodes = async () => {
-      const { data, errors } = await client.models.QRCode.list();
-      if (data) setQRCodes(data);
-      if (errors) console.error(errors);
+      try {
+        // const client = getAmplifyClient();
+        const client = generateClient<Schema>();  
+        const { data, errors } = await client.models.QRCode.list();
+        if (data) setQRCodes(data);
+        if (errors) console.error(errors);
+      } catch (error) {
+        console.error('Failed to fetch QR codes:', error);
+      }
     };
 
-fetchQRCodes();
+    fetchQRCodes();
   }, []);
-
-    
-  // const { user, signOut } = useAuthenticator();
-
-
-  // useEffect(() => {
-  //   listTodos();
-  // }, []);
-
-  // function createTodo() {
-  //   client.models.Todo.create({
-  //     content: window.prompt("Todo content"),
-  //   });
-  // }
-  // function deleteTodo(id: string) {
-  //   client.models.Todo.delete({ id })
-// }
-// const { data: todos } = await client.models.Todo.list()
+ 
+  
     
     return (
     <main>
@@ -78,3 +78,7 @@ fetchQRCodes();
     </main>
   );
 };
+
+function getAmplifyClient() {
+  throw new Error("Function not implemented.");
+}
