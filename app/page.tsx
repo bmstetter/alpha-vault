@@ -11,44 +11,77 @@ import "@aws-amplify/ui-react/styles.css";
 import StagingBar from "@/components/StagingBar";
 import TopNavBar from "@/components/TopNavBar";
 import MainContent from "@/components/MainContent";
-import Footer from "@/components/Footer"
+import Footer from "@/components/Footer";
+import { ApiKey } from "aws-cdk-lib/aws-apigateway";
+import { userAgent } from "next/server";
+import QRCodeHistory from "@/components/QRCodeHistory";
 
 Amplify.configure(outputs);
 
 // const client = generateClient<Schema>();
   
 export default function App() {
-//   const [todos, setTodos] = useState<Array<Schema["Todo"]["type"]>>([]);
-
-//   function listTodos() {
-//     client.models.Todo.observeQuery().subscribe({
-//       next: (data) => setTodos([...data.items]),
-              
-  //   });
-  // }
-    
-  // const { user, signOut } = useAuthenticator();
+  const [QRCodes, setQRCodes] = useState<Schema["QRCode"]["type"][]>([]);
 
 
-  // useEffect(() => {
-  //   listTodos();
-  // }, []);
+// useEffect(() => {
+//   // const client = generateClient<Schema>();
+//     const fetchQRCodes = async () => {
+//       // const { data, errors } = await client.models.QRCode.list();
+//       if (data) setQRCodes(data);
+//       if (errors) console.error(errors);
+//     };
+                  
+// fetchQRCodes();
+//   }, []);
 
-  // function createTodo() {
-  //   client.models.Todo.create({
-  //     content: window.prompt("Todo content"),
-  //   });
-  // }
-  // function deleteTodo(id: string) {
-  //   client.models.Todo.delete({ id })
-  // }
+  useEffect(() => {
+    const fetchQRCodes = async () => {
+      try {
+        // const client = getAmplifyClient();
+        const client = generateClient<Schema>();  
+        const { data, errors } = await client.models.QRCode.list();
+        if (data) setQRCodes(data);
+        if (errors) console.error(errors);
+      } catch (error) {
+        console.error('Failed to fetch QR codes:', error);
+      }
+    };
+
+    fetchQRCodes();
+  }, []);
+ 
+  
     
     return (
       <main>
-        <StagingBar stagingVersion={1} path={19} release={12.6} lastBuild="04/14/2025" />
-        <TopNavBar username="first-intial.last-name" isLoggedIn= {true} />
         <MainContent />
+    
+<QRCodeHistory QRCodes={QRCodes} />
+
         <Footer />
+    
+
+
+    
+
+    
+{/* <ul> */}
+        
+{/* {QRCodes.map((qr) => (
+    <li key={qr.id}>
+      <strong>{qr.text}</strong>
+      {qr.startDate && <p>Start: {new Date(qr.startDate).toLocaleDateString()}</p>}
+      {qr.endDate && <p>Expires: {new Date(qr.endDate).toLocaleDateString()}</p>}
+      {qr.useCase && <p>Use Case: {qr.useCase}</p>}
+    </li>
+  ))}
+</ul> */}
+
     </main>
-  )
+  );
+};
+
+function getAmplifyClient() {
+  throw new Error("Function not implemented.");
 }
