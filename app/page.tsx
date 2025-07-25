@@ -14,6 +14,7 @@ import MainContent from "@/components/MainContent";
 import Footer from "@/components/Footer";
 import { ApiKey } from "aws-cdk-lib/aws-apigateway";
 import { userAgent } from "next/server";
+import QRCodeHistory from "@/components/QRCodeHistory";
 
 Amplify.configure(outputs);
 
@@ -59,13 +60,19 @@ export default function App() {
     <StagingBar />
     <TopNavBar />
     <MainContent />
+    
+<QRCodeHistory QRCodes={QRCodes} />
+
     <Footer />
     
 
+
     
-<ul>
+
+    
+{/* <ul> */}
         
-{QRCodes.map((qr) => (
+{/* {QRCodes.map((qr) => (
     <li key={qr.id}>
       <strong>{qr.text}</strong>
       {qr.startDate && <p>Start: {new Date(qr.startDate).toLocaleDateString()}</p>}
@@ -73,7 +80,7 @@ export default function App() {
       {qr.useCase && <p>Use Case: {qr.useCase}</p>}
     </li>
   ))}
-</ul>
+</ul> */}
 
     </main>
   );
