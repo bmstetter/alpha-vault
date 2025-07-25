@@ -53,6 +53,16 @@ export default function App() {
     fetchQRCodes();
   }, []);
  
+  const handleDelete = async (id: string) => {
+    try {
+      const client = generateClient<Schema>();
+      await client.models.QRCode.delete({id});
+
+      setQRCodes((prev) => prev.filter((qr) => qr.id !== id));
+    } catch (error) {
+console.error("Failed to delete QR code: ", error);
+    }
+  };
   
     
     return (
@@ -61,7 +71,7 @@ export default function App() {
     <TopNavBar />
     <MainContent />
     
-<QRCodeHistory QRCodes={QRCodes} />
+<QRCodeHistory QRCodes={QRCodes} handleDelete={handleDelete} />
 
     <Footer />
     
