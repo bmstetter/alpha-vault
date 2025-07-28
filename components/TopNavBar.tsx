@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeadset, faHome, faUserShield, faArrowRight, } from '@fortawesome/free-solid-svg-icons';
 
@@ -19,13 +20,13 @@ const TopNavBar = ({ username, isLoggedIn }: TopNavBarProps) => {
         </div>
 
         <div className="nav-right">
-          <a href="/support" className="nav-link">       
+          <Link href ="/support" className="nav-link">       
           <FontAwesomeIcon icon={faHeadset} /> Support
-          </a>
+          </Link>
 
-          <a href="/admin" className="nav-link"> 
+          <Link href="/admin" className="nav-link"> 
             <FontAwesomeIcon icon={faUserShield} /> Admin
-          </a>
+          </Link>
 
           <div className="user-info"> 
             <span>{username}</span>

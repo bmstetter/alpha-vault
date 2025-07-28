@@ -1,0 +1,36 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+
+const breadcrumbMap: Record<string, string> = {
+  "": "Home",
+  support: "Support", 
+  admin: "Admin",
+};
+
+export default function Breadcrumb() {
+  const pathname = usePathname(); // e.g. "/support"
+
+  const segments = pathname.split("/").filter(Boolean); // removes empty segments
+
+  const crumbs = segments.map((segment, index) => {
+    const href = "/" + segments.slice(0, index + 1).join("/");
+    return {
+      label: breadcrumbMap[segment] ?? segment,
+      href,
+    };
+  });
+
+  return (
+    <nav className="breadcrumb">
+      <Link href="/">Home</Link>
+      {crumbs.map((crumb, i) => (
+        <span key={i}>
+          {" > "}
+          <Link href={crumb.href}>{crumb.label}</Link>
+        </span>
+      ))}
+    </nav>
+  );
+}

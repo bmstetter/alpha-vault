@@ -10,7 +10,7 @@ import outputs from "@/amplify_outputs.json";
 import "@aws-amplify/ui-react/styles.css";
 import StagingBar from "@/components/StagingBar";
 import TopNavBar from "@/components/TopNavBar";
-import MainContent from "@/components/MainContent";
+import GenerateNew from "@/components/GenerateNew";
 import Footer from "@/components/Footer";
 import { ApiKey } from "aws-cdk-lib/aws-apigateway";
 import { userAgent } from "next/server";
@@ -51,21 +51,11 @@ export default function App() {
     fetchQRCodes();
   }, []);
  
-  
-    
     return (
       <main>
-        <MainContent />
-    
-<QRCodeHistory QRCodes={QRCodes} />
+        <GenerateNew />
+        <QRCodeHistory QRCodes={QRCodes} />    
 
-        <Footer />
-    
-
-
-    
-
-    
 {/* <ul> */}
         
 {/* {QRCodes.map((qr) => (
