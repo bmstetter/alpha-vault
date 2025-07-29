@@ -26,7 +26,7 @@ export default function RootLayout({
     <html lang="en">
       <body>    
         {/* <Authenticator> */}
-        <StagingBar stagingVersion={1} path={1} release={1.1} lastBuild="07/28/2025" />
+        <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="07/28/2025" />
         <TopNavBar username="first-intial.last-name" isLoggedIn= {true} />
         <Breadcrumb/>
           {children}

@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import {Button, TextField, Box, Typography, Stack, Alert,} from "@mui/material";
-import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
+import {Button, Box, Typography, Stack, Alert, TextField, TextFieldProps} from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { DatePicker, DatePickerProps } from '@mui/x-date-pickers/DatePicker';
 
 type Props = {};
 
@@ -149,7 +150,7 @@ export default function GenerateNew(props: Props) {
                 label="Select Start Date"
                 value={startDate}
                 onChange={handleStartDateChange}
-                renderInput={(params) => <TextField {...params} fullWidth />}
+                slotProps={{ textField: { size: "small" } }}
                 disablePast
               />
             )}
@@ -159,7 +160,7 @@ export default function GenerateNew(props: Props) {
                 label="Select Expiration Date"
                 value={expirationDate}
                 onChange={handleExpirationDateChange}
-                renderInput={(params) => <TextField {...params} fullWidth />}
+                slotProps={{ textField: { size: "small" } }}
                 minDate={startDate || undefined}
               />
             )}
@@ -210,7 +211,7 @@ export default function GenerateNew(props: Props) {
 
       {showMessageBox && (
         <>
-          {/* for dimming background for every pop up */}
+          {/* for dimming background for every popup */}
           <Box
             sx={{
               position: "fixed",

@@ -22,6 +22,7 @@ Amplify.configure(outputs);
   
 export default function App() {
   const [QRCodes, setQRCodes] = useState<Schema["QRCode"]["type"][]>([]);
+  // const [QRCodeHistory, setQRCodeHistory = useState<Schema["QRCode"]["type"][]>([]);
 
 
 // useEffect(() => {

@@ -14,6 +14,10 @@ type Props = {
 
 export default function QRCodeHistory({ QRCodes }: Props) {
   const [search, setSearch] = React.useState("");
+  const [paginationModel, setPaginationModel] = React.useState({
+    page: 0,
+    pageSize: 5,
+  });
   const [rows, setRows] = React.useState(() =>
     QRCodes.map((qr, index) => ({
       id: qr.id ?? index,
@@ -46,6 +50,7 @@ export default function QRCodeHistory({ QRCodes }: Props) {
   };
 
   const columns: GridColDef[] = [
+    // { field: "text", headerName: "Short-ID", flex: 2}
     { field: "text", headerName: "URL", flex: 2 },
     { field: "startDate", headerName: "Start Date", flex: 1 },
     { field: "endDate", headerName: "Expiration Date", flex: 1 },
@@ -95,11 +100,11 @@ export default function QRCodeHistory({ QRCodes }: Props) {
       <DataGrid
         rows={filteredRows}
         columns={columns}
-        pageSize={5}
+        pagination
+        paginationModel={paginationModel}
+        onPaginationModelChange={setPaginationModel}
+        pageSizeOptions={[5, 10, 25]}
         disableRowSelectionOnClick
-        sx={{
-          fontFamily: "inherit",
-        }}
       />
     </Box>
   );
