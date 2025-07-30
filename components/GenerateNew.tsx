@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
@@ -8,6 +8,8 @@ import {Button, Box, Typography, Stack, Alert, TextField, TextFieldProps} from "
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker, DatePickerProps } from '@mui/x-date-pickers/DatePicker';
+
+
 
 type Props = {};
 
@@ -23,6 +25,14 @@ export default function GenerateNew(props: Props) {
 
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showExpirationDatePicker, setShowExpirationDatePicker] = useState(false);
+
+  useEffect(() => { 
+    const client = generateClient<Schema>();
+    
+    if (qrDataUrl) {
+    }
+  }, [qrDataUrl]);
+
 
   const handleGenerateClick = () => {
     if (!url.trim()) {

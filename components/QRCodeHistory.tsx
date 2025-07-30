@@ -13,7 +13,7 @@ type Props = {
   handleDelete: (id: string) => void;
 };
 
-export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
+export default function QRCodeHistory({ QRCodes}: Props) {
   const [search, setSearch] = React.useState("");
   const [paginationModel, setPaginationModel] = React.useState({
     page: 0,
