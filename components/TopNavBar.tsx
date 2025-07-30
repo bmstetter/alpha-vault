@@ -1,45 +1,40 @@
 import React from 'react';
+import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartLine, faUserSlash, faShoppingCart,faHome, faUserShield, faArrowRight, } from '@fortawesome/free-solid-svg-icons';
+import { faHeadset, faHome, faUserShield, faArrowRight, } from '@fortawesome/free-solid-svg-icons';
 
+// Admin + first-intial.last-name + Logout, Clickable for Later Pages, Refactor
+type TopNavBarProps = {
+  username: string;
+  isLoggedIn: boolean; // add isLoggedIn operation with ? 
+                       // to show "Logged in" and "Not Logged in" for Guests
+};
 
-const TopNavBar: React.FC = () => {
+const TopNavBar = ({ username, isLoggedIn }: TopNavBarProps) => {
     return(
     <>
     <nav className="nav-bar">
         <div className="nav-left">
-          <img src="/ericksonlogo.png" alt="Erickson Logo" className="logo" />
+          <img src="/ericksonlogo.png" alt="Erickson Senior Living" className="logo" />
           <span className="nav-title">QR Code Generator</span>
         </div>
 
         <div className="nav-right">
-          <a href="#" className="nav-link">       
-          <FontAwesomeIcon icon={faChartLine} /> Reports
-          </a>
+          <Link href ="/support" className="nav-link">       
+          <FontAwesomeIcon icon={faHeadset} /> Support
+          </Link>
 
-          <a href="#" className="nav-link">
-            <FontAwesomeIcon icon={faUserSlash} /> Opt Out
-          </a>
-
-          <a href="#" className="nav-link">
-            <FontAwesomeIcon icon={faShoppingCart} /> Bought List
-          </a>
-
-          <a href="#" className="nav-link">
-            <FontAwesomeIcon icon={faHome} /> House List
-          </a>
-
-          <a href="#" className="nav-link">
+          <Link href="/admin" className="nav-link"> 
             <FontAwesomeIcon icon={faUserShield} /> Admin
-          </a>
+          </Link>
 
-          <div className="user-info">
-            <span>first-intial.last-name</span>
+          <div className="user-info"> 
+            <span>{username}</span>
             <span className="user-status">Logged in</span>
           </div>
 
 
-          <button className="logout-button">
+          <button className="logout-button"> 
             <span>Logout</span>
             <FontAwesomeIcon icon={faArrowRight} />
           </button>

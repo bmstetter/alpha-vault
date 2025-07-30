@@ -1,4 +1,4 @@
-"use client";
+"use client"; 
 
 import { useAuthenticator } from "@aws-amplify/ui-react";
 import { useState, useEffect } from "react";
@@ -10,7 +10,7 @@ import outputs from "@/amplify_outputs.json";
 import "@aws-amplify/ui-react/styles.css";
 import StagingBar from "@/components/StagingBar";
 import TopNavBar from "@/components/TopNavBar";
-import MainContent from "@/components/MainContent";
+import GenerateNew from "@/components/GenerateNew";
 import Footer from "@/components/Footer";
 import { ApiKey } from "aws-cdk-lib/aws-apigateway";
 import { userAgent } from "next/server";
@@ -18,12 +18,11 @@ import QRCodeHistory from "@/components/QRCodeHistory";
 
 Amplify.configure(outputs);
 
-
-
-
+// const client = generateClient<Schema>();
   
 export default function App() {
   const [QRCodes, setQRCodes] = useState<Schema["QRCode"]["type"][]>([]);
+  // const [QRCodeHistory, setQRCodeHistory = useState<Schema["QRCode"]["type"][]>([]);
 
 
 // useEffect(() => {
@@ -66,20 +65,10 @@ console.error("Failed to delete QR code: ", error);
   
     
     return (
-    <main>
-    <StagingBar />
-    <TopNavBar />
-    <MainContent />
-    
-<QRCodeHistory QRCodes={QRCodes} handleDelete={handleDelete} />
+      <main>
+        <GenerateNew />
+        <QRCodeHistory QRCodes={QRCodes} handleDelete={handleDelete} />    
 
-    <Footer />
-    
-
-
-    
-
-    
 {/* <ul> */}
         
 {/* {QRCodes.map((qr) => (

@@ -1,22 +1,17 @@
 /* Main content layout */
-.main-content {
+/* .main-content {
   max-width: 48rem;
   margin: 2rem auto;
   padding: 1rem;
   display: flex;
   flex-direction: column;
   min-height: 80vh;
-}
+} */
 
 /* Header styles */
 .header {
   text-align: center;
   margin-bottom: 2rem;
-}
-
-.delinea-logo {
-  border-radius: 0.375rem;
-  margin-bottom: 0.5rem;
 }
 
 .header-subtitle {
@@ -39,6 +34,7 @@
 .breadcrumb {
   color: #4b5563;
   font-size: 0.875rem;
+  margin: 10px
 }
 
 .breadcrumb-current {
@@ -219,11 +215,11 @@ text-align: center;
 margin-bottom: 2rem;
 }
 
-.delinea-logo {
+/* .delinea-logo {
 display: block;
 margin: 0 auto 0.5rem auto;
 border-radius: 0.375rem; /* 6px */
-}
+/* } */
 
 .header-subtitle {
 color: #4b5563; /* Gray-600 */
@@ -238,12 +234,12 @@ font-size: 1rem; /* 16px */
 .staging-banner {
 background-color: #fe9800;
 color: white;
-font-size: 0.75rem;
-padding: 0.5rem;
+font-size: 0.65rem;
+/* padding: 0.5rem; */
 display: flex;
 align-items: center;
 justify-content: center;
-margin: 0.625rem 0;
+/* margin: 0.625rem 0; */
 }
 
 
@@ -271,6 +267,16 @@ gap: 1rem;
 
 .logo {
 height: 3rem;
+}
+
+.logo-footer {
+height: 3rem;
+margin: 10 rem;
+border-radius: 0.5rem;
+display: flex;
+width: 300px;
+padding: 50px;
+/* margin: 20px; */
 }
 
 
@@ -344,18 +350,18 @@ width: 100%;
 }
 
 
-.footer-main {
+.footer-main { /* comments removing lines and borders for footer */
   width: 100%;
-  max-width: 64rem;
+  /* max-width: 64rem; */
   margin: 2rem auto 0 auto;
   padding: 1.5rem;
   background-color: #ffffff;
-  border-top: 1px solid #e5e7eb; /* subtle top border */
+  border-top: 20px solid #e5e7eb; /* subtle top border */
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.05);
+  /* box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.05); */
 }
 
 @media (min-width: 768px) {
@@ -390,13 +396,14 @@ font-weight: 500;
   }
 }
 
-.footer-bottom {
+.footer-bottom { /* comments removing lines and borders for footer */
   width: 100%;
-  max-width: 64rem;
+  /* max-width: 64rem; */ 
   margin: 2rem auto 0 auto;
   padding: 1rem;
   text-align: center;
-  color: #6b7280;
+  /* color: #6b7280; */
+  color: #ffffff;
   font-size: 0.875rem;
-  border-top: 1px solid #e5e7eb;
+  /* border-top: 1px solid #e5e7eb; */
 }

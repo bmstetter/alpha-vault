@@ -8,6 +8,11 @@ import "./app.css";
 import { Authenticator } from "@aws-amplify/ui-react";
 import "@aws-amplify/ui-react/styles.css";
 import outputs from "@/amplify_outputs.json";
+import StagingBar from "@/components/StagingBar";
+import TopNavBar from "@/components/TopNavBar";
+import Breadcrumb from "@/components/Breadcrumb";
+import Footer from "@/components/Footer";
+import type { ReactNode } from 'react';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -19,10 +24,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>      
-        <Authenticator>
+      <body>    
+        {/* <Authenticator> */}
+        <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="07/28/2025" />
+        <TopNavBar username="first-intial.last-name" isLoggedIn= {true} />
+        <Breadcrumb/>
           {children}
-        </Authenticator>
+        <Footer />
+        {/* </Authenticator> */}
       </body>
     </html>
   );
