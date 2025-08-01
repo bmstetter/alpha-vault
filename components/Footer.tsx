@@ -1,24 +1,18 @@
 import React from "react";
 import Link from 'next/link';
+import Image from 'next/image'
 
-type FooterProps = {
-
-};
-
-const Footer = ({}: FooterProps) => {
+const Footer = () => {
 return (
 <>
 <footer className="footer-main">
-{/* <div className="company-icon-placeholder">Company Icon Placeholder</div> */}
-<img src="/ericksonlogo.png" alt="Erickson Senior Living" className="logo" />
+<Image src="/ericksonlogo.png" width="50" height="50" alt="Erickson Senior Living" className="logo" />
 <Link href="#" className="footer-tagline">Back to Top</Link>
 </footer>
-
 
 <footer className="footer-bottom">&copy; 2025 Erickson QR CODE. All rights reserved.</footer>
 </>
 );
 };
-
 
 export default Footer;
