@@ -169,6 +169,29 @@ export default function GenerateNew(props: Props) {
       setShowMessageBox(true);
     }
   };
+const handleDownloadClick = () => {
+  try {
+    if(!qrDataUrl){
+      setMessageText("No QR Code available to download.");
+      setShowMessageBox(true);
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = qrDataUrl;
+    link.download = `${shortId || "qr-code"}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setMessageText("QR code downloaded successfully.");
+    setShowMessageBox(true);
+  } catch{
+    setMessageText("Failed to download QR code.")
+    setShowMessageBox(true);
+
+  }
+}
+
 
   return (
     <>
@@ -249,7 +272,7 @@ export default function GenerateNew(props: Props) {
               <Box mt={2}>
                 <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
               </Box>
-
+              <Stack spacing ={1} mt={2}>
               <Button
                 variant="outlined"
                 onClick={handleCopyUrl}
@@ -258,6 +281,16 @@ export default function GenerateNew(props: Props) {
               >
                 Copy URL
               </Button>
+              <Button
+              variant="outlined"
+              onClick={handleDownloadClick}
+              fullWidth
+              >
+                Download QR Code
+              </Button>
+
+
+              </Stack>
             </Box>
           )}
           
