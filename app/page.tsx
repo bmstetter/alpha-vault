@@ -34,27 +34,6 @@ export default function App() {
 
     fetchQRCodes();
   }, []);
-<<<<<<< HEAD
- 
-  const handleDelete = async (id: string) => {
-    try {
-      const client = generateClient<Schema>();
-      await client.models.QRCode.delete({id});
-
-      setQRCodes((prev) => prev.filter((qr) => qr.id !== id));
-    } catch (error) {
-console.error("Failed to delete QR code: ", error);
-    }
-  };
-  
-    
-    return (
-      <main>
-        <GenerateNew />
-        <QRCodeHistory QRCodes={QRCodes} handleDelete={handleDelete} />    
-=======
->>>>>>> origin/Vincent
-
   // Add new QR code
   const refreshQRCodes = async () => {
   console.log("Refreshing QR codes...");
