@@ -1,22 +1,18 @@
-
 import { a, ClientSchema, defineData } from "@aws-amplify/backend";
-import { text } from "stream/consumers";
-
-
 
 export type Schema = ClientSchema<typeof schema>;
 
+
 const schema = a.schema({
   QRCode: a.model({
-    // Add short-id connection
+    shortId: a.string().required(),
     text: a.string().required(),
     useCase: a.string(),
-      startDate: a.date(),
-      endDate: a.date(),
-  }).authorization((allow) => [allow.publicApiKey()]),
-});
-
-
+    startDate: a.datetime().required(), 
+    endDate: a.datetime().required(), 
+  })
+    .identifier(['shortId']) // makes the shortId unique
+  }).authorization((allow) => [allow.publicApiKey()])
 
 export const data = defineData({
   schema,

@@ -4,14 +4,21 @@ import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import {Button, Box, Typography, Stack, Alert, TextField, TextFieldProps} from "@mui/material";
+import { Button, Box, Typography, Stack, Alert, TextField} from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-import { DatePicker, DatePickerProps } from '@mui/x-date-pickers/DatePicker';
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import Image from "next/image";
 
+type Props = {
+  onQRCodeCreated: () => void;
+};
 
-
-type Props = {};
+const generateShortId = () => {
+  const randomString = () =>
+    Math.random().toString(36).substring(2, 8);
+  return `${randomString()}-${randomString()}`;
+};
 
 export default function GenerateNew(props: Props) {
   const [url, setUrl] = useState("");
@@ -26,13 +33,8 @@ export default function GenerateNew(props: Props) {
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showExpirationDatePicker, setShowExpirationDatePicker] = useState(false);
 
-  useEffect(() => { 
-    const client = generateClient<Schema>();
-    
-    if (qrDataUrl) {
-    }
-  }, [qrDataUrl]);
-
+  const [shortId, setShortId] = useState<string>(generateShortId());
+  const [showShortIdField, setShowShortIdField] = useState(false);
 
   const handleGenerateClick = () => {
     if (!url.trim()) {
@@ -62,6 +64,7 @@ export default function GenerateNew(props: Props) {
       setShowExpirationDatePicker(false);
       setExpirationDate(null);
       setQrDataUrl(null);
+      setShowShortIdField(false);
     }
   };
 
@@ -70,6 +73,7 @@ export default function GenerateNew(props: Props) {
 
     if (!startDate || !date) {
       setQrDataUrl(null);
+      setShowShortIdField(false);
       return;
     }
 
@@ -77,6 +81,7 @@ export default function GenerateNew(props: Props) {
       setMessageText("Expiration date must be after the start date.");
       setShowMessageBox(true);
       setQrDataUrl(null);
+      setShowShortIdField(false);
       return;
     }
 
@@ -84,8 +89,11 @@ export default function GenerateNew(props: Props) {
       setMessageText("Expiration date must be in the future.");
       setShowMessageBox(true);
       setQrDataUrl(null);
+      setShowShortIdField(false);
       return;
     }
+
+    setShowShortIdField(true);
 
     try {
       const dataUrl = await QRCode.toDataURL(url.trim(), {
@@ -98,21 +106,56 @@ export default function GenerateNew(props: Props) {
         },
       });
 
-      const client = generateClient<Schema>();
-
-      await client.models.QRCode.create({
-        text: url.trim(),
-        useCase: "Generated via frontend",
-        startDate: startDate.toISOString(),
-        endDate: date.toISOString(),
-      });
-
       setQrDataUrl(dataUrl);
     } catch (err) {
       console.error(err);
       setMessageText("Failed to generate QR Code.");
       setShowMessageBox(true);
       setQrDataUrl(null);
+    }
+  };
+
+  const handleComplete = async () => {
+    if (!shortId.match(/^[a-z0-9]{6}-[a-z0-9]{6}$/i)) {
+      setMessageText("Short ID format invalid. Use abc123-def456.");
+      setShowMessageBox(true);
+      return;
+    }
+
+    if (!startDate || !expirationDate) {
+      setMessageText("Please select valid start and expiration dates.");
+      setShowMessageBox(true);
+      return;
+    }
+
+    try {
+      const client = generateClient<Schema>();
+
+      const { data, errors } = await client.models.QRCode.create({
+        shortId: shortId,
+        text: url.trim(),
+        useCase: "Generated via frontend",
+        startDate: startDate.toISOString(),
+        endDate: expirationDate.toISOString(),
+      });
+
+      if (errors) {
+        console.log(errors)
+        console.log(startDate.toISOString())
+        setMessageText("Failed to save QR Code.");
+        setShowMessageBox(true);
+        return;
+      }
+
+      if (data) {
+        props.onQRCodeCreated();
+        setMessageText("QR Code successfully created!");
+        setShowMessageBox(true);
+      }
+    } catch (error) {
+      console.error(error);
+      setMessageText("Error occurred while saving QR Code.");
+      setShowMessageBox(true);
     }
   };
 
@@ -180,13 +223,14 @@ export default function GenerateNew(props: Props) {
             <Alert severity="info" variant="outlined">
               Date Range:{" "}
               <strong>
-                {startDate.toLocaleDateString()} – {expirationDate.toLocaleDateString()}
+                {startDate.toLocaleDateString()} –{" "}
+                {expirationDate.toLocaleDateString()}
               </strong>
             </Alert>
           )}
-
+          
           {qrDataUrl && (
-            <Box 
+            <Box
               sx={{
                 border: "1px solid #ccc",
                 padding: 2,
@@ -203,7 +247,7 @@ export default function GenerateNew(props: Props) {
               </Typography>
 
               <Box mt={2}>
-                <img src={qrDataUrl} alt="QR Code" width={128} height={128} />
+                <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
               </Box>
 
               <Button
@@ -216,12 +260,28 @@ export default function GenerateNew(props: Props) {
               </Button>
             </Box>
           )}
+          
+          {showShortIdField && (
+            <>
+              <TextField
+                label="Short ID"
+                value={shortId}
+                onChange={(e) => setShortId(e.target.value)}
+                fullWidth
+                size="small"
+                helperText="Format: abc123-def456"
+              />
+
+              <Button variant="contained" fullWidth onClick={handleComplete}>
+                Complete & Save
+              </Button>
+            </>
+          )}
         </Stack>
       </main>
 
       {showMessageBox && (
         <>
-          {/* for dimming background for every popup */}
           <Box
             sx={{
               position: "fixed",
@@ -234,7 +294,6 @@ export default function GenerateNew(props: Props) {
             }}
           />
 
-          {/* centering the popup */}
           <Box
             sx={{
               position: "fixed",

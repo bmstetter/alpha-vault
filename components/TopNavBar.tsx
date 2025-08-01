@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeadset, faHome, faUserShield, faArrowRight, } from '@fortawesome/free-solid-svg-icons';
 
@@ -15,7 +16,7 @@ const TopNavBar = ({ username, isLoggedIn }: TopNavBarProps) => {
     <>
     <nav className="nav-bar">
         <div className="nav-left">
-          <img src="/ericksonlogo.png" alt="Erickson Senior Living" className="logo" />
+          <Image src="/ericksonlogo.png" width="50" height="50" alt="Erickson Senior Living" className="logo" />
           <span className="nav-title">QR Code Generator</span>
         </div>
 
