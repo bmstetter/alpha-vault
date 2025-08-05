@@ -159,16 +159,31 @@ export default function GenerateNew(props: Props) {
     }
   };
 
-  const handleCopyUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setMessageText("Copied URL to clipboard.");
+  
+const handleCopyQRCode = async () => {
+  try {
+    if (!qrDataUrl) {
+      setMessageText("No QR Code available to copy.");
       setShowMessageBox(true);
-    } catch {
-      setMessageText("Failed to copy URL.");
-      setShowMessageBox(true);
+      return;
     }
-  };
+
+    const response = await fetch(qrDataUrl);
+    const blob = await response.blob();
+
+    await navigator.clipboard.write([
+      new ClipboardItem({ [blob.type]: blob }),
+    ]);
+
+    setMessageText("QR Code image copied to clipboard.");
+    setShowMessageBox(true);
+  } catch (error) {
+    console.error(error);
+    setMessageText("Failed to copy QR Code image.");
+    setShowMessageBox(true);
+  }
+};
+
 const handleDownloadClick = () => {
   try {
     if(!qrDataUrl){
@@ -275,11 +290,11 @@ const handleDownloadClick = () => {
               <Stack spacing ={1} mt={2}>
               <Button
                 variant="outlined"
-                onClick={handleCopyUrl}
+                onClick={handleCopyQRCode}
                 sx={{ mt: 2 }}
                 fullWidth
               >
-                Copy URL
+                Copy QR Code
               </Button>
               <Button
               variant="outlined"
