@@ -1,0 +1,20 @@
+{
+  "expired": {
+    "title": "This QR Code Has Expired",
+    "message": "The link you tried to access is no longer available.",
+    "action": "Return Home",
+    "actionUrl": "/"
+  },
+  "private": {
+    "title": "Restricted Access",
+    "message": "You do not have permission to view this content.",
+    "action": "Contact Support",
+    "actionUrl": "/contact"
+  },
+  "notFound": {
+    "title": "QR Code Not Found",
+    "message": "This QR Code does not exist or was removed.",
+    "action": "Go Back",
+    "actionUrl": "/"
+  }
+}

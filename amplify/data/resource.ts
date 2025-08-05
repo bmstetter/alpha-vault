@@ -7,7 +7,8 @@ const schema = a.schema({
   QRCode: a.model({
     shortId: a.string().required(),
     text: a.string().required(),
-    useCase: a.string(),
+    context: a.string(),
+    description: a.string(),
     startDate: a.datetime().required(), 
     endDate: a.datetime().required(), 
   })

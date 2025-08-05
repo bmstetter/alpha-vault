@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeadset, faHome, faUserShield, faArrowRight, } from '@fortawesome/free-solid-svg-icons';
+import { faHeadset, faHome, faUserShield, faArrowRight, faBan, faBriefcase } from '@fortawesome/free-solid-svg-icons';
 
 // Admin + first-intial.last-name + Logout, Clickable for Later Pages, Refactor
 type TopNavBarProps = {
@@ -21,6 +21,10 @@ const TopNavBar = ({ username, isLoggedIn }: TopNavBarProps) => {
         </div>
 
         <div className="nav-right">
+          <Link href ="/managecodes" className="nav-link">       
+          <FontAwesomeIcon icon={faBriefcase} /> Manage QR Codes
+          </Link>
+
           <Link href ="/support" className="nav-link">       
           <FontAwesomeIcon icon={faHeadset} /> Support
           </Link>

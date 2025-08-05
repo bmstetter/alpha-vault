@@ -1,17 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import { Button, Box, Typography, Stack, Alert, TextField} from "@mui/material";
+import { Button, Box,Typography, Stack, Alert, TextField } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 type Props = {
-  onQRCodeCreated: () => void;
+  onQRCodeCreated?: () => void; // made optional
 };
 
 const generateShortId = () => {
@@ -20,100 +21,57 @@ const generateShortId = () => {
   return `${randomString()}-${randomString()}`;
 };
 
-export default function GenerateNew(props: Props) {
+export default function GenerateNew({ onQRCodeCreated }: Props) {
   const [url, setUrl] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-
-  const [showMessageBox, setShowMessageBox] = useState(false);
   const [messageText, setMessageText] = useState("");
+  const [showMessageBox, setShowMessageBox] = useState(false);
 
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [expirationDate, setExpirationDate] = useState<Date | null>(null);
-
-  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
-  const [showExpirationDatePicker, setShowExpirationDatePicker] = useState(false);
-
   const [shortId, setShortId] = useState<string>(generateShortId());
-  const [showShortIdField, setShowShortIdField] = useState(false);
 
-  const handleGenerateClick = () => {
-    if (!url.trim()) {
-      setMessageText("Please enter a valid URL.");
-      setShowMessageBox(true);
-      setQrDataUrl(null);
-      return;
-    }
+  const router = useRouter(); 
 
-    try {
-      new URL(url.trim());
-    } catch {
-      setMessageText("Invalid URL format.");
-      setShowMessageBox(true);
-      setQrDataUrl(null);
-      return;
-    }
+  useEffect(() => {
+    const generateQRCode = async () => {
+      if (!url || !startDate || !expirationDate) {
+        setQrDataUrl(null);
+        return;
+      }
 
-    setShowStartDatePicker(true);
-  };
+      try {
+        new URL(url.trim());
+      } catch {
+        setQrDataUrl(null);
+        return;
+      }
 
-  const handleStartDateChange = (date: Date | null) => {
-    setStartDate(date);
-    if (date) {
-      setShowExpirationDatePicker(true);
-    } else {
-      setShowExpirationDatePicker(false);
-      setExpirationDate(null);
-      setQrDataUrl(null);
-      setShowShortIdField(false);
-    }
-  };
+      if (expirationDate <= startDate || expirationDate <= new Date()) {
+        setQrDataUrl(null);
+        return;
+      }
 
-  const handleExpirationDateChange = async (date: Date | null) => {
-    setExpirationDate(date);
+      try {
+        const dataUrl = await QRCode.toDataURL(url.trim(), {
+          errorCorrectionLevel: "H",
+          width: 128,
+          margin: 2,
+          color: {
+            dark: "#000000",
+            light: "#ffffff",
+          },
+        });
+        setQrDataUrl(dataUrl);
+      } catch (err) {
+        console.error(err);
+        setMessageText("Failed to generate QR Code.");
+        setShowMessageBox(true);
+      }
+    };
 
-    if (!startDate || !date) {
-      setQrDataUrl(null);
-      setShowShortIdField(false);
-      return;
-    }
-
-    if (date <= startDate) {
-      setMessageText("Expiration date must be after the start date.");
-      setShowMessageBox(true);
-      setQrDataUrl(null);
-      setShowShortIdField(false);
-      return;
-    }
-
-    if (date <= new Date()) {
-      setMessageText("Expiration date must be in the future.");
-      setShowMessageBox(true);
-      setQrDataUrl(null);
-      setShowShortIdField(false);
-      return;
-    }
-
-    setShowShortIdField(true);
-
-    try {
-      const dataUrl = await QRCode.toDataURL(url.trim(), {
-        errorCorrectionLevel: "H",
-        width: 128,
-        margin: 2,
-        color: {
-          dark: "#000000",
-          light: "#ffffff",
-        },
-      });
-
-      setQrDataUrl(dataUrl);
-    } catch (err) {
-      console.error(err);
-      setMessageText("Failed to generate QR Code.");
-      setShowMessageBox(true);
-      setQrDataUrl(null);
-    }
-  };
+    generateQRCode();
+  }, [url, startDate, expirationDate]);
 
   const handleComplete = async () => {
     if (!shortId.match(/^[a-z0-9]{6}-[a-z0-9]{6}$/i)) {
@@ -122,35 +80,32 @@ export default function GenerateNew(props: Props) {
       return;
     }
 
-    if (!startDate || !expirationDate) {
-      setMessageText("Please select valid start and expiration dates.");
+    if (!url || !startDate || !expirationDate || !qrDataUrl) {
+      setMessageText("Please complete all fields correctly.");
       setShowMessageBox(true);
       return;
     }
 
     try {
       const client = generateClient<Schema>();
-
       const { data, errors } = await client.models.QRCode.create({
-        shortId: shortId,
+        shortId,
         text: url.trim(),
-        useCase: "Generated via frontend",
+        context: "ABC",
         startDate: startDate.toISOString(),
         endDate: expirationDate.toISOString(),
       });
 
       if (errors) {
-        console.log(errors)
-        console.log(startDate.toISOString())
+        console.log(errors);
         setMessageText("Failed to save QR Code.");
         setShowMessageBox(true);
         return;
       }
 
       if (data) {
-        props.onQRCodeCreated();
-        setMessageText("QR Code successfully created!");
-        setShowMessageBox(true);
+        if (onQRCodeCreated) onQRCodeCreated();
+        router.push(`/assets/${shortId}`); // redirect here
       }
     } catch (error) {
       console.error(error);
@@ -184,39 +139,24 @@ export default function GenerateNew(props: Props) {
             fullWidth
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleGenerateClick();
-              }
-            }}
           />
 
-          {!showStartDatePicker && (
-            <Button variant="contained" onClick={handleGenerateClick}>
-              Generate New
-            </Button>
-          )}
-
           <LocalizationProvider dateAdapter={AdapterDateFns}>
-            {showStartDatePicker && (
-              <DatePicker
-                label="Select Start Date"
-                value={startDate}
-                onChange={handleStartDateChange}
-                slotProps={{ textField: { size: "small" } }}
-                disablePast
-              />
-            )}
+            <DatePicker
+              label="Select Start Date"
+              value={startDate}
+              onChange={(date) => setStartDate(date)}
+              slotProps={{ textField: { size: "small" } }}
+              disablePast
+            />
 
-            {showExpirationDatePicker && (
-              <DatePicker
-                label="Select Expiration Date"
-                value={expirationDate}
-                onChange={handleExpirationDateChange}
-                slotProps={{ textField: { size: "small" } }}
-                minDate={startDate || undefined}
-              />
-            )}
+            <DatePicker
+              label="Select Expiration Date"
+              value={expirationDate}
+              onChange={(date) => setExpirationDate(date)}
+              slotProps={{ textField: { size: "small" } }}
+              minDate={startDate || undefined}
+            />
           </LocalizationProvider>
 
           {startDate && expirationDate && (
@@ -228,7 +168,7 @@ export default function GenerateNew(props: Props) {
               </strong>
             </Alert>
           )}
-          
+
           {qrDataUrl && (
             <Box
               sx={{
@@ -260,23 +200,24 @@ export default function GenerateNew(props: Props) {
               </Button>
             </Box>
           )}
-          
-          {showShortIdField && (
-            <>
-              <TextField
-                label="Short ID"
-                value={shortId}
-                onChange={(e) => setShortId(e.target.value)}
-                fullWidth
-                size="small"
-                helperText="Format: abc123-def456"
-              />
 
-              <Button variant="contained" fullWidth onClick={handleComplete}>
-                Complete & Save
-              </Button>
-            </>
-          )}
+          <TextField
+            label="Short ID"
+            value={shortId}
+            onChange={(e) => setShortId(e.target.value)}
+            fullWidth
+            size="small"
+            helperText="Format: abc123-def456"
+          />
+
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={handleComplete}
+            disabled={!qrDataUrl}
+          >
+            Complete & Save
+          </Button>
         </Stack>
       </main>
 
@@ -293,7 +234,6 @@ export default function GenerateNew(props: Props) {
               zIndex: 1299,
             }}
           />
-
           <Box
             sx={{
               position: "fixed",
@@ -312,6 +252,7 @@ export default function GenerateNew(props: Props) {
             aria-modal="true"
           >
             <Typography>{messageText}</Typography>
+
             <Button
               onClick={() => setShowMessageBox(false)}
               autoFocus
@@ -320,6 +261,15 @@ export default function GenerateNew(props: Props) {
               fullWidth
             >
               OK
+            </Button>
+
+            <Button
+              onClick={() => router.push("/managecodes")}
+              sx={{ mt: 1 }}
+              fullWidth
+              variant="outlined"
+            >
+              View in Table
             </Button>
           </Box>
         </>
