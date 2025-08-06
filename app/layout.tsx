@@ -13,6 +13,9 @@ import TopNavBar from "@/components/TopNavBar";
 import Breadcrumb from "@/components/Breadcrumb";
 import Footer from "@/components/Footer";
 import type { ReactNode } from 'react';
+// import { Amplify } from "aws-amplify";
+// import amplifyConfig from "@/amplify/configure"; // correct path
+// Amplify.configure(amplifyConfig);
 
 const inter = Inter({ subsets: ["latin"] });
 

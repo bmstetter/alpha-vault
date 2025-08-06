@@ -353,10 +353,10 @@ width: 100%;
 .footer-main { /* comments removing lines and borders for footer */
   width: 100%;
   /* max-width: 64rem; */
-  margin: 2rem auto 0 auto;
+  margin: 10.5rem auto 0 auto; /* moves how far footer section is from other components*/
   padding: 1.5rem;
   background-color: #ffffff;
-  border-top: 20px solid #e5e7eb; /* subtle top border */
+  border-top: 1px solid #e5e7eb; /* subtle top line/separator */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -386,8 +386,8 @@ width: 100%;
 
 .footer-tagline {
   color: #4b5563; /* Tailwind's gray-600 */
-font-size: 1rem;
-font-weight: 500;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 @media (min-width: 768px) {
