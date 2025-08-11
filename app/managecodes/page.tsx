@@ -6,17 +6,10 @@ import outputs from "@/amplify_outputs.json";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import QRCodeHistory from "@/components/QRCodeHistory";
-import {
-  Box,
-  Stack,
-  TextField,
-  InputAdornment,
-  IconButton,
-  Typography,
-  CircularProgress,
-} from "@mui/material";
+import { Box, Stack, TextField, InputAdornment,IconButton, Typography, CircularProgress } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
+import FullSize from "@/components/FullSize"
 
 // One-time Amplify config (safe no-op if done elsewhere)
 let __configured = false;
@@ -124,6 +117,7 @@ export default function ManageCodesPage() {
         <Typography variant="h5">Manage QR Codes</Typography>
 
         {/* Responsive, full-width search */}
+        <FullSize sx={{ px: { xs: 1, sm: 2, md: 3 }, py: 2 }}>
         <TextField
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -149,7 +143,7 @@ export default function ManageCodesPage() {
             ) : null,
           }}
         />
-
+        </FullSize>
         {error && (
           <Typography color="error" variant="body2">
             {error}
@@ -172,6 +166,7 @@ export default function ManageCodesPage() {
             >
               <CircularProgress size={24} />
             </Box>
+
           )}
         </Box>
       </Stack>

@@ -50,7 +50,6 @@ const TopNavBar = ({ username, isLoggedIn }: TopNavBarProps) => {
         </div>
       </nav>
 
-      {/* Green Strip */}
       <div className="green-strip"></div>
 </>
   );

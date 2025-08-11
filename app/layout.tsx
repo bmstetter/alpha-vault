@@ -1,4 +1,7 @@
 "use client"
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import { config as faConfig } from "@fortawesome/fontawesome-svg-core";
+faConfig.autoAddCss = false;
 
 import React from "react"
 import { Amplify } from "aws-amplify"
@@ -13,9 +16,8 @@ import TopNavBar from "@/components/TopNavBar";
 import Breadcrumb from "@/components/Breadcrumb";
 import Footer from "@/components/Footer";
 import type { ReactNode } from 'react';
-// import { Amplify } from "aws-amplify";
-// import amplifyConfig from "@/amplify/configure"; // correct path
-// Amplify.configure(amplifyConfig);
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v14-appRouter";
+import { CssBaseline , Container } from "@mui/material";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -29,10 +31,19 @@ export default function RootLayout({
     <html lang="en">
       <body>    
         {/* <Authenticator> */}
-        <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="07/28/2025" />
-        <TopNavBar username="first-intial.last-name" isLoggedIn= {true} />
-        <Breadcrumb/>
+        <AppRouterCacheProvider options={{ key: "mui" }}>
+          <CssBaseline />
+            {/* <Container
+            component="main"
+            maxWidth="xl"
+            sx={{ px: { xs: 1.5, sm: 2, md: 3 }, py: { xs: 2, sm: 3 } }}
+            > */}
+              <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="07/28/2025" />
+              <TopNavBar username="first-intial.last-name" isLoggedIn= {true} />
+              <Breadcrumb/>
           {children}
+          {/* </Container> */}
+          </AppRouterCacheProvider>
         <Footer />
         {/* </Authenticator> */}
       </body>

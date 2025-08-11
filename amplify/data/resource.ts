@@ -9,7 +9,7 @@ const schema = a.schema({
     text: a.string().required(),
     category: a.string().required(),
     context: a.string(),
-    description: a.string(),
+    // description: a.string(),
     startDate: a.datetime().required(), 
     endDate: a.datetime().required(),
     
