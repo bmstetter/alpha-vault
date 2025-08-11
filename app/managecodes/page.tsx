@@ -1,50 +1,180 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import QRCodeHistory from "@/components/QRCodeHistory";
-import { generateClient } from "aws-amplify/data";
-import type { Schema } from "@/amplify/data/resource";
+import * as React from "react";
 import { Amplify } from "aws-amplify";
 import outputs from "@/amplify_outputs.json";
-import { Typography } from "@mui/material";
+import { generateClient } from "aws-amplify/data";
+import type { Schema } from "@/amplify/data/resource";
+import QRCodeHistory from "@/components/QRCodeHistory";
+import {
+  Box,
+  Stack,
+  TextField,
+  InputAdornment,
+  IconButton,
+  Typography,
+  CircularProgress,
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
 
-Amplify.configure(outputs);
+// One-time Amplify config (safe no-op if done elsewhere)
+let __configured = false;
+if (!__configured) {
+  Amplify.configure(outputs);
+  __configured = true;
+}
 
-export default function ManageCodes() {
-  const [qrCodes, setQrCodes] = useState<Schema["QRCode"]["type"][]>([]);
+type QR = Schema["QRCode"]["type"];
+const notNull = <T,>(x: T | null | undefined): x is T => x != null;
 
-  const fetchQRCodes = async () => {
+const localDateLower = (raw: string | null | undefined) => {
+  if (!raw) return "";
+  try {
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? "" : d.toLocaleDateString().toLowerCase();
+  } catch {
+    return "";
+  }
+};
+
+export default function ManageCodesPage() {
+  // keep client stable so effects don’t re-run
+  const client = React.useMemo(() => generateClient<Schema>(), []);
+
+  const [allQrs, setAllQrs] = React.useState<QR[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [query, setQuery] = React.useState("");
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await client.models.QRCode.list();
+        if (!cancelled) setAllQrs((res.data ?? []).filter(notNull));
+      } catch (e: any) {
+        if (!cancelled) setError(e?.message || "Failed to load QR codes");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [client]);
+
+  // Filter by shortId, category, community(context), URL(text), startDate, endDate
+  const filtered = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return allQrs;
+
+    return allQrs.filter((item) => {
+      const shortId = (item.shortId ?? "").toLowerCase();
+      const category = (item.category ?? "").toLowerCase();
+      const context = (item.context ?? "").toLowerCase(); // community
+      const urlText = (item.text ?? "").toLowerCase();
+
+      const startRaw = item.startDate ?? "";
+      const endRaw = item.endDate ?? "";
+
+      const startIso = startRaw.toLowerCase();
+      const endIso = endRaw.toLowerCase();
+
+      const startLocal = localDateLower(startRaw);
+      const endLocal = localDateLower(endRaw);
+
+      return (
+        shortId.includes(q) ||
+        category.includes(q) ||
+        context.includes(q) ||
+        urlText.includes(q) ||
+        startIso.includes(q) ||
+        startLocal.includes(q) ||
+        endIso.includes(q) ||
+        endLocal.includes(q)
+      );
+    });
+  }, [allQrs, query]);
+
+  const handleDelete = async (shortId: string) => {
     try {
-      const client = generateClient<Schema>();
-      const { data, errors } = await client.models.QRCode.list();
-      if (data) setQrCodes(data);
-      if (errors) console.error("GraphQL errors:", errors);
-    } catch (err) {
-      console.error("Failed to fetch QR codes:", err);
-    }
-  };
-
-  useEffect(() => {
-    fetchQRCodes();
-  }, []);
-
-  const handleDeleteQRCode = async (shortId: string) => {
-    try {
-      const client = generateClient<Schema>();
-      await client.models.QRCode.delete({ shortId });
-      setQrCodes((prev) => prev.filter((qr) => qr.shortId !== shortId));
-    } catch (err) {
-      console.error("Failed to delete QR code:", err);
+      const existing = await client.models.QRCode.get({ shortId });
+      if (existing.data) {
+        await client.models.QRCode.delete({ shortId });
+      }
+      setAllQrs((prev) => prev.filter((x) => x.shortId !== shortId));
+    } catch (e: any) {
+      console.error("Delete failed:", e);
+      setError(e?.message || "Delete failed");
     }
   };
 
   return (
-    <main style={{ padding: 16 }}>
-      <Typography variant="h4" gutterBottom>
-        Manage QR Codes
-      </Typography>
+    <Box
+      sx={{
+        width: "100%",
+        px: { xs: 1, sm: 2, md: 3 },
+        py: 2,
+      }}
+    >
+      <Stack spacing={2}>
+        <Typography variant="h5">Manage QR Codes</Typography>
 
-      <QRCodeHistory QRCodes={qrCodes} handleDelete={handleDeleteQRCode} />
-    </main>
+        {/* Responsive, full-width search */}
+        <TextField
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search ID, Category, Community, URL, Start or Expiration Date…"
+          size="small"
+          fullWidth
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon fontSize="small" />
+              </InputAdornment>
+            ),
+            endAdornment: query ? (
+              <InputAdornment position="end">
+                <IconButton
+                  size="small"
+                  aria-label="clear search"
+                  onClick={() => setQuery("")}
+                >
+                  <ClearIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            ) : null,
+          }}
+        />
+
+        {error && (
+          <Typography color="error" variant="body2">
+            {error}
+          </Typography>
+        )}
+
+        {/* Grid wrapper spans full width; overlay spinner prevents layout shifts */}
+        <Box sx={{ position: "relative", width: "100%", overflowX: "auto" }}>
+          <QRCodeHistory QRCodes={filtered} handleDelete={handleDelete} />
+          {loading && (
+            <Box
+              sx={{
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                bgcolor: "rgba(255,255,255,0.6)",
+              }}
+            >
+              <CircularProgress size={24} />
+            </Box>
+          )}
+        </Box>
+      </Stack>
+    </Box>
   );
 }
