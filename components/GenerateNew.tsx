@@ -24,6 +24,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import outputs from "@/amplify_outputs.json";
 
+
 Amplify.configure(outputs);
 
 // --- Helper Functions and Data ---
@@ -107,7 +108,10 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
       }
 
       try {
-        const dataUrl = await QRCode.toDataURL(url.trim(), {
+        
+
+const validateUrl = `${window.location.origin}/validate?id=${shortId}`;
+const dataUrl = await QRCode.toDataURL(validateUrl, {
           errorCorrectionLevel: "H",
           width: 128,
           margin: 2,
