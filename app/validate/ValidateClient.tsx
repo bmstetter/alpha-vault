@@ -40,7 +40,7 @@ try {
       router.push('/error'); // Optional: redirect to a generic error page
     }
   };
-
+// for testing add /validate?id= to back of url for now
   validateQRCode();
 }, [id, router]);
 return (
