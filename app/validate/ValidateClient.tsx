@@ -33,7 +33,7 @@ try {
       } else if (now > end) {
         router.push('/expired');
       } else {
-        window.location.href = data.text;
+        window.location.replace(data.text);
       }
     } catch (error) {
       console.error('Error validating QR code:', error);
