@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
@@ -114,54 +114,16 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
     }
   };
 
-  
-const handleCopyQRCode = async () => {
-  try {
-    if (!qrDataUrl) {
-      setMessageText("No QR Code available to copy.");
+  const handleCopyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessageText("Copied URL to clipboard.");
       setShowMessageBox(true);
-      return;
-    }
-
-    const response = await fetch(qrDataUrl);
-    const blob = await response.blob();
-
-    await navigator.clipboard.write([
-      new ClipboardItem({ [blob.type]: blob }),
-    ]);
-
-    setMessageText("QR Code image copied to clipboard.");
-    setShowMessageBox(true);
-  } catch (error) {
-    console.error(error);
-    setMessageText("Failed to copy QR Code image.");
-    setShowMessageBox(true);
-  }
-};
-
-const handleDownloadClick = () => {
-  try {
-    if(!qrDataUrl){
-      setMessageText("No QR Code available to download.");
+    } catch {
+      setMessageText("Failed to copy URL.");
       setShowMessageBox(true);
-      return;
     }
-    const link = document.createElement("a");
-    link.href = qrDataUrl;
-    link.download = `${shortId || "qr-code"}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    setMessageText("QR code downloaded successfully.");
-    setShowMessageBox(true);
-  } catch{
-    setMessageText("Failed to download QR code.")
-    setShowMessageBox(true);
-
-  }
-}
-
+  };
 
   return (
     <>
@@ -227,25 +189,15 @@ const handleDownloadClick = () => {
               <Box mt={2}>
                 <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
               </Box>
-              <Stack spacing ={1} mt={2}>
+
               <Button
                 variant="outlined"
-                onClick={handleCopyQRCode}
+                onClick={handleCopyUrl}
                 sx={{ mt: 2 }}
                 fullWidth
               >
-                Copy QR Code
+                Copy URL
               </Button>
-              <Button
-              variant="outlined"
-              onClick={handleDownloadClick}
-              fullWidth
-              >
-                Download QR Code
-              </Button>
-
-
-              </Stack>
             </Box>
           )}
 
