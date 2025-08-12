@@ -55,11 +55,3 @@ export default function ValidateQRCode() {
   );
 
 }
-
-// export default function ValidatePage() {
-//   return (
-//     <Suspense fallback={<p>Validating QR code...</p>}>
-//       <ValidateClient />
-//     </Suspense>
-//   );
-// }

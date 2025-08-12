@@ -35,7 +35,7 @@ export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
       startDate: qr.startDate ?? "",
       endDate: qr.endDate ?? "",
       context: qr.context ?? "",
-      qrImage: `${window.location.origin}/validate?id=${qr.shortId}`,
+      qrImage: `${window.location.origin}/validate/${qr.shortId}`,
     }));
     setRows(mapped);
   }, [QRCodes]);
