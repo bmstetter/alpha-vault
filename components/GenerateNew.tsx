@@ -109,7 +109,7 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
         setShowMessageBox(true);
         return;
       }
-
+    
       if (data) {
         if (onQRCodeCreated) onQRCodeCreated();
         router.push(`/assets/${shortId}`); // redirect here
@@ -121,16 +121,54 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
     }
   };
 
-  const handleCopyUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setMessageText("Copied URL to clipboard.");
+const handleCopyQRCode = async () => {
+  try {
+    if (!qrDataUrl) {
+      setMessageText("No QR Code available to copy.");
       setShowMessageBox(true);
-    } catch {
-      setMessageText("Failed to copy URL.");
+      return;
+    }               
+  
+   const response = await fetch(qrDataUrl);
+    const blob = await response.blob();
+
+    await navigator.clipboard.write([
+      new ClipboardItem({ [blob.type]: blob }),
+    ]);
+
+    setMessageText("QR Code image copied to clipboard.");
+    setShowMessageBox(true);
+  } catch (error) {
+    console.error(error);
+    setMessageText("Failed to copy QR Code image.");
+    setShowMessageBox(true);
+  }
+};
+
+
+  
+  const handleDownloadClick = () => {
+  try {
+    if(!qrDataUrl){
+      setMessageText("No QR Code available to download.");
       setShowMessageBox(true);
+      return;
     }
-  };
+    const link = document.createElement("a");
+    link.href = qrDataUrl;
+    link.download = `${shortId || "qr-code"}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setMessageText("QR code downloaded successfully.");
+    setShowMessageBox(true);
+  } catch{
+    setMessageText("Failed to download QR code.")
+    setShowMessageBox(true);
+
+  }
+}
 
   return (
     <>
@@ -196,15 +234,25 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
               <Box mt={2}>
                 <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
               </Box>
-
+ <Stack spacing ={1} mt={2}>
               <Button
                 variant="outlined"
-                onClick={handleCopyUrl}
+                onClick={handleCopyQRCode}
                 sx={{ mt: 2 }}
                 fullWidth
               >
-                Copy URL
+                Copy QR Code
               </Button>
+               <Button
+              variant="outlined"
+              onClick={handleDownloadClick}
+              fullWidth
+              >
+                Download QR Code
+              </Button>
+
+
+              </Stack>
             </Box>
           )}
 
