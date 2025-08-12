@@ -28,7 +28,7 @@ export default async function AssetPage({ params }: Props) {
       <p><strong>Context:</strong> {data.context}</p>
 
       <img
-        src={`https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${encodeURIComponent(data.text)}`}
+        src={`https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${encodeURIComponent(`${process.env.NEXT_PUBLIC_SITE_URL}/validate?id=${data.shortId}`)}`}
         alt="QR Code"
         width={128}
         height={128}

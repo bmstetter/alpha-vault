@@ -4,6 +4,10 @@ import { useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { generateClient } from "aws-amplify/data";
 import { Schema } from '@/amplify/data/resource';
+import { Amplify } from 'aws-amplify';
+import outputs from "@/amplify_outputs.json";
+
+Amplify.configure(outputs);
 
 export default function ValidateClient() {
   const searchParams = useSearchParams();
@@ -48,8 +52,5 @@ return (
     <p>Validating QR Code...</p>
   </div>
 );
-
-  
-
 
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { DataGrid, GridColDef, GridRowModel, GridRowModesModel, GridRowModes } from "@mui/x-data-grid";
 import { Button } from "@mui/material";
@@ -33,7 +35,7 @@ export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
       startDate: qr.startDate ?? "",
       endDate: qr.endDate ?? "",
       context: qr.context ?? "",
-      qrImage: qr.text,
+      qrImage: `${window.location.origin}/validate?id=${qr.shortId}`,
     }));
     setRows(mapped);
   }, [QRCodes]);
