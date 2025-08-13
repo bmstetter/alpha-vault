@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { DataGrid, GridColDef, GridRowModel, GridRowModesModel, GridRowModes, GridRowId } from "@mui/x-data-grid";
 import { Button } from "@mui/material";
@@ -43,18 +45,15 @@ export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
   const router = useRouter();
 
   React.useEffect(() => {
-    const mapped = (QRCodes ?? [])
-      .filter(notNull)
-      .map((qr) => ({
-        id: String(qr.shortId),
-        shortId: String(qr.shortId),
-        text: String(qr.text ?? ""),
-        category: String(qr.category ?? ""),
-        startDate: String(qr.startDate ?? ""), // keep as string for grid editing
-        endDate: String(qr.endDate ?? ""),
-        context: String(qr.context ?? ""),
-        qrImage: String(qr.text ?? ""), // your code was using text for the image src
-      }));
+    const mapped = QRCodes.map((qr) => ({
+      id: qr.shortId,
+      shortId: qr.shortId,
+      text: qr.text,
+      startDate: qr.startDate ?? "",
+      endDate: qr.endDate ?? "",
+      context: qr.context ?? "",
+      qrImage: `${window.location.origin}/validate/${qr.shortId}`,
+    }));
     setRows(mapped);
   }, [QRCodes]);
 

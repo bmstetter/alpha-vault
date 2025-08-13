@@ -110,7 +110,7 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
       try {
         
 
-const validateUrl = `${window.location.origin}/validate?id=${shortId}`;
+const validateUrl = `${window.location.replace}/validate/${shortId}`;
 const dataUrl = await QRCode.toDataURL(validateUrl, {
           errorCorrectionLevel: "H",
           width: 128,
@@ -159,40 +159,66 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
         setShowMessageBox(true);
         return;
       }
-
-      onQRCodeCreated?.();
-
-      // ✅ show success modal instead of redirecting
-      setCreatedShort(shortId);
-      setShowSuccessModal(true);
-    } catch (error: any) {
+    
+      if (data) {
+        if (onQRCodeCreated) onQRCodeCreated();
+        router.push(`/assets/${shortId}`); // redirect here
+      }
+    } catch (error) {
       console.error(error);
       setMessageText(error?.message || "Error occurred while saving QR Code.");
       setShowMessageBox(true);
     }
   };
 
-  const handleCopyUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setMessageText("Copied URL to clipboard.");
+const handleCopyQRCode = async () => {
+  try {
+    if (!qrDataUrl) {
+      setMessageText("No QR Code available to copy.");
       setShowMessageBox(true);
-    } catch {
-      setMessageText("Failed to copy URL.");
-      setShowMessageBox(true);
-    }
-  };
+      return;
+    }               
+  
+   const response = await fetch(qrDataUrl);
+    const blob = await response.blob();
 
-  const allFieldsValid =
-    url.trim() &&
-    startDate &&
-    expirationDate &&
-    expirationDate > startDate &&
-    expirationDate > new Date() &&
-    shortId.match(/^[a-z0-9]{6}-[a-z0-9]{6}$/i) &&
-    community.trim() &&
-    category !== "" &&
-    qrDataUrl;
+    await navigator.clipboard.write([
+      new ClipboardItem({ [blob.type]: blob }),
+    ]);
+
+    setMessageText("QR Code image copied to clipboard.");
+    setShowMessageBox(true);
+  } catch (error) {
+    console.error(error);
+    setMessageText("Failed to copy QR Code image.");
+    setShowMessageBox(true);
+  }
+};
+
+
+  
+  const handleDownloadClick = () => {
+  try {
+    if(!qrDataUrl){
+      setMessageText("No QR Code available to download.");
+      setShowMessageBox(true);
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = qrDataUrl;
+    link.download = `${shortId || "qr-code"}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setMessageText("QR code downloaded successfully.");
+    setShowMessageBox(true);
+  } catch{
+    setMessageText("Failed to download QR code.")
+    setShowMessageBox(true);
+
+  }
+}
 
   return (
     <>
@@ -301,15 +327,25 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
               <Box mt={2}>
                 <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
               </Box>
-
+ <Stack spacing ={1} mt={2}>
               <Button
                 variant="outlined"
-                onClick={handleCopyUrl}
+                onClick={handleCopyQRCode}
                 sx={{ mt: 2 }}
                 fullWidth
               >
-                Copy URL
+                Copy QR Code
               </Button>
+               <Button
+              variant="outlined"
+              onClick={handleDownloadClick}
+              fullWidth
+              >
+                Download QR Code
+              </Button>
+
+
+              </Stack>
             </Box>
           )}
 
