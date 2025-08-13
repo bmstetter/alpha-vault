@@ -59,7 +59,7 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
       try {
         
 
-const validateUrl = `${window.location.origin}/validate/${shortId}`;
+const validateUrl = `${window.location.replace}/validate/${shortId}`;
 const dataUrl = await QRCode.toDataURL(validateUrl, {
           errorCorrectionLevel: "H",
           width: 128,
