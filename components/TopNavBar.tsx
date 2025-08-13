@@ -1,58 +1,79 @@
-import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeadset, faHome, faUserShield, faArrowRight, faBan, faBriefcase, faQrcode } from '@fortawesome/free-solid-svg-icons';
+"use client"
 
-// Admin + first-intial.last-name + Logout, Clickable for Later Pages, Refactor
+import React from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faHeadset, faUserShield, faArrowRight, faBriefcase, faQrcode, faUser } from "@fortawesome/free-solid-svg-icons";
+
 type TopNavBarProps = {
   username: string;
-  isLoggedIn: boolean; // add isLoggedIn operation with ? 
-                       // to show "Logged in" and "Not Logged in" for Guests
+  isLoggedIn: boolean;
+  isAdmin?: boolean;
+  onLogout?: () => void;     
 };
 
-const TopNavBar = ({ username, isLoggedIn }: TopNavBarProps) => {
-    return(
+export default function TopNavBar({ username, isLoggedIn, isAdmin = false, onLogout,}: TopNavBarProps) {
+  return (
     <>
-    <nav className="nav-bar">
+      <nav className="nav-bar">
         <div className="nav-left">
-          <Image src="/ericksonlogo.png" width="50" height="50" alt="Erickson Senior Living" className="logo" />
+          <Image
+            src="/ericksonlogo.png"
+            width={50}
+            height={50}
+            alt="Erickson Senior Living"
+            className="logo"
+          />
           <span className="nav-title">QR Code Generator</span>
         </div>
 
         <div className="nav-right">
-          <Link href ="/" className="nav-link">       
-          <FontAwesomeIcon icon={faQrcode} /> Generate New
+          <Link href="/" className="nav-link">
+            <FontAwesomeIcon icon={faQrcode} fixedWidth style={{ lineHeight: 1 }} />
+            <span className="link-text">Generate New</span>
           </Link>
 
-          <Link href ="/managecodes" className="nav-link">       
-          <FontAwesomeIcon icon={faBriefcase} /> Manage QR Codes
+          <Link href="/managecodes" className="nav-link">
+            <FontAwesomeIcon icon={faBriefcase} fixedWidth style={{ lineHeight: 1 }} />
+            <span className="link-text">Manage QR Codes</span>
           </Link>
 
-          <Link href ="/support" className="nav-link">       
-          <FontAwesomeIcon icon={faHeadset} /> Support
+          <Link href="/support" className="nav-link">
+            <FontAwesomeIcon icon={faHeadset} fixedWidth style={{ lineHeight: 1 }} />
+            <span className="link-text">Support</span>
           </Link>
 
-          <Link href="/admin" className="nav-link"> 
-            <FontAwesomeIcon icon={faUserShield} /> Admin
-          </Link>
+          {isAdmin ? (
+            <Link href="/admin" className="nav-link">
+              <FontAwesomeIcon icon={faUserShield} fixedWidth style={{ lineHeight: 1 }} />
+              <span className="link-text">Admin</span>
+            </Link>
+          ) : (
+            <Link href="/account" className="nav-link">
+              <FontAwesomeIcon icon={faUser} fixedWidth style={{ lineHeight: 1 }} />
+              <span className="link-text">Account</span>
+            </Link>
+          )}
 
-          <div className="user-info"> 
+          <div className="user-info">
             <span>{username}</span>
-            <span className="user-status">Logged in</span>
+            <span className="user-status">{isLoggedIn ? "Logged in" : "Guest"}</span>
           </div>
 
-
-          <button className="logout-button"> 
+          <button
+            type="button"
+            className="logout-button"
+            onClick={() => onLogout?.()}
+            aria-label="Log out"
+          >
             <span>Logout</span>
-            <FontAwesomeIcon icon={faArrowRight} />
+            <FontAwesomeIcon icon={faArrowRight} fixedWidth style={{ lineHeight: 1 }} />
           </button>
         </div>
       </nav>
 
-      <div className="green-strip"></div>
-</>
+      <div className="green-strip" />
+    </>
   );
-};
-
-export default TopNavBar;
+}

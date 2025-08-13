@@ -3,59 +3,79 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+"use client";
+
+import * as React from "react";
+import { useParams, useRouter } from "next/navigation";
 import { generateClient } from "aws-amplify/data";
-import { Amplify } from "aws-amplify";
-import outputs from "@/amplify_outputs.json";
 import type { Schema } from "@/amplify/data/resource";
 
-Amplify.configure(outputs);
+// Do NOT configure Amplify here. It's already done once in ClientProviders.
+const client = generateClient<Schema>();
 
 export default function AssetPage() {
-  const { shortId } = useParams();
+  const { shortId } = useParams() as { shortId: string };
   const router = useRouter();
-  const [data, setData] = useState<Schema["QRCode"]["type"] | null>(null);
 
-  useEffect(() => {
-    const fetchQRCode = async () => {
-      if (!shortId) return;
+  const [record, setRecord] = React.useState<Schema["QRCode"]["type"] | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [loading, setLoading] = React.useState(true);
 
+  React.useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    (async () => {
       try {
-        const client = generateClient<Schema>();
-        const { data } = await client.models.QRCode.get({ shortId: shortId as string });
-
-        if (!data) {
-          router.push("/not-found");
-          return;
+        const res = await client.models.QRCode.get(
+          { shortId },
+          { authMode: "userPool" } //  use the user’s Cognito JWT (not IAM)
+        );
+        if (cancelled) return;
+        if (!res.data) {
+          // In a client component we can't call notFound(), so either show a message or redirect:
+          setError("Asset not found");
+        } else {
+          setRecord(res.data);
         }
-
-        setData(data);
-      } catch (error) {
-        console.error("Error fetching QR code:", error);
-        router.push("/error");
+      } catch (e: any) {
+        if (!cancelled) return;
+        setError(e?.message ?? "Failed to load asset");
+      } finally {
+        if (!cancelled) setLoading(false);
       }
+    })();
+
+    return () => {
+      cancelled = true;
     };
+  }, [shortId]);
 
-    fetchQRCode();
-  }, [shortId, router]);
+  if (loading) return <main style={{ padding: 32 }}>Loading…</main>;
+  if (error)
+    return (
+      <main style={{ padding: 32, color: "crimson" }}>
+        <p><strong>Error:</strong> {error}</p>
+        <button onClick={() => router.back()} style={{ marginTop: 12 }}>
+          Go Back
+        </button>
+      </main>
+    );
 
-  if (!data) {
-    return <p>Loading QR Code Asset...</p>;
-  }
-
-  const qrUrl = `${window.location.origin}/validate/${data.shortId}`;
-
+  // record is guaranteed at this point
   return (
     <main style={{ padding: 32 }}>
       <h1>QR Code Asset</h1>
-      <p><strong>ID:</strong> {data.shortId}</p>
-      <p><strong>URL:</strong> {data.text}</p>
-      <p><strong>Category:</strong> {data.category}</p>
-      <p><strong>Start Date:</strong> {data.startDate}</p>
-      <p><strong>End Date:</strong> {data.endDate}</p>
-      <p><strong>Community:</strong> {data.context}</p>
+      <p><strong>ID:</strong> {record!.shortId}</p>
+      <p><strong>URL:</strong> {record!.text}</p>
+      <p><strong>Category:</strong> {record!.category}</p>
+      <p><strong>Start Date:</strong> {record!.startDate ? new Date(record!.startDate).toLocaleString() : "—"}</p>
+      <p><strong>End Date:</strong> {record!.endDate ? new Date(record!.endDate).toLocaleString() : "—"}</p>
+      <p><strong>Community:</strong> {record!.context ?? "—"}</p>
 
       <img
-        src={`https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${encodeURIComponent(qrUrl)}`}
+        src={`https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${encodeURIComponent(record!.text)}`}
         alt="QR Code"
         width={128}
         height={128}

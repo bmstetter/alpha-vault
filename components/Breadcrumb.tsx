@@ -7,7 +7,9 @@ const breadcrumbMap: Record<string, string> = {
   "": "Home",
   support: "Support", 
   admin: "Admin",
+  account: "User",
   assets: "Asset",
+  validate: "Validating",
   managecodes: "My QR Codes",
   edit: "Edit",
 };

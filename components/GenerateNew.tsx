@@ -5,18 +5,7 @@ import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import { Amplify } from "aws-amplify";
-import {
-  Button,
-  Box,
-  Typography,
-  Stack,
-  Alert,
-  TextField,
-  Autocomplete,
-  FormControl,
-  InputLabel,
-  OutlinedInput,
-} from "@mui/material";
+import { Button, Box, Typography, Stack, Alert, TextField, Autocomplete, FormControl, InputLabel, OutlinedInput } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -34,31 +23,31 @@ const generateShortId = () => {
 };
 
 const communityOptions = [
-  { label: "Wind Crest", group: "Colorado" },
-  { label: "Chatsworth", group: "Florida" },
-  { label: "Devonshire", group: "Florida" },
-  { label: "Emerson Lakes", group: "Florida" },
-  { label: "Siena Lakes", group: "Florida" },
-  { label: "Tallgrass Creek", group: "Kansas" },
-  { label: "Charlestown", group: "Maryland" },
-  { label: "Oak Crest", group: "Maryland" },
-  { label: "Riderwood", group: "Maryland" },
-  { label: "The Grandview", group: "Maryland" },
-  { label: "Brooksby Village", group: "Massachusetts" },
-  { label: "Linden Ponds", group: "Massachusetts" },
-  { label: "Fox Run", group: "Michigan" },
-  { label: "Cedar Crest", group: "New Jersey" },
-  { label: "Lantern Hill", group: "New Jersey" },
-  { label: "Seabrook", group: "New Jersey" },
-  { label: "Windsor Run", group: "North Carolina" },
-  { label: "Ann's Choice", group: "Pennsylvania" },
-  { label: "Maris Grove", group: "Pennsylvania" },
-  { label: "Eagles's Trace", group: "Texas" },
-  { label: "Highland Springs", group: "Texas" },
-  { label: "Ashby Ponds", group: "Virginia" },
-  { label: "Avery Point", group: "Virginia" },
-  { label: "Greenspring", group: "Virginia" },
-  { label: "Woodleigh Chase", group: "Virginia" },
+  { label: "Wind Crest" },
+  { label: "Chatsworth"  },
+  { label: "Devonshire"},
+  { label: "Emerson Lakes"},
+  { label: "Siena Lakes"},
+  { label: "Tallgrass Creek" },
+  { label: "Charlestown" },
+  { label: "Oak Crest" },
+  { label: "Riderwood" },
+  { label: "The Grandview" },
+  { label: "Brooksby Village" },
+  { label: "Linden Ponds" },
+  { label: "Fox Run" },
+  { label: "Cedar Crest"},
+  { label: "Lantern Hill" },
+  { label: "Seabrook" },
+  { label: "Windsor Run" },
+  { label: "Ann's Choice" },
+  { label: "Maris Grove" },
+  { label: "Eagles's Trace" },
+  { label: "Highland Springs" },
+  { label: "Ashby Ponds" },
+  { label: "Avery Point" },
+  { label: "Greenspring" },
+  { label: "Woodleigh Chase" },
 ];
 
 const CATEGORY_OPTIONS = ["Asset", "Form", "Campaign", "Feedback"] as const;
@@ -159,12 +148,13 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
         setShowMessageBox(true);
         return;
       }
-    
-      if (data) {
-        if (onQRCodeCreated) onQRCodeCreated();
-        router.push(`/assets/${shortId}`); // redirect here
-      }
-    } catch (error) {
+
+      onQRCodeCreated?.();
+
+      // show success modal instead of redirecting
+      setCreatedShort(shortId);
+      setShowSuccessModal(true);
+    } catch (error: any) {
       console.error(error);
       setMessageText(error?.message || "Error occurred while saving QR Code.");
       setShowMessageBox(true);
@@ -272,21 +262,16 @@ const handleCopyQRCode = async () => {
             isOptionEqualToValue={(option, value) => option === value}
           />
 
-          {/* Community */}
-          <Autocomplete
-            options={communityOptions.map((c) => c.label)}
-            groupBy={(option) => {
-              const match = communityOptions.find((c) => c.label === option);
-              return match?.group || "Other";
-            }}
-            value={community}
-            onChange={(_, newValue) => setCommunity(newValue || "")}
-            onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
-            renderInput={(params) => (
-              <TextField {...params} label="Community" fullWidth size="small" />
-            )}
-            isOptionEqualToValue={(option, value) => option === value}
-          />
+            <Autocomplete
+              options={communityOptions.map((c) => c.label)}
+              value={community}
+              onChange={(_, newValue) => setCommunity(newValue || "")}
+              onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
+              renderInput={(params) => (
+                <TextField {...params} label="Community" fullWidth size="small" />
+              )}
+              isOptionEqualToValue={(option, value) => option === value}
+            />
 
           <TextField
             label="Short ID"
@@ -415,7 +400,7 @@ const handleCopyQRCode = async () => {
         </>
       )}
 
-      {/* ✅ Success modal with choices: Exit or Visit Asset Page */}
+      {/* Success modal with choices: Exit or Visit Asset Page */}
       {showSuccessModal && (
         <>
           <Box

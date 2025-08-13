@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Amplify } from "aws-amplify";
-import outputs from "@/amplify_outputs.json";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import QRCodeHistory from "@/components/QRCodeHistory";
@@ -10,13 +8,6 @@ import { Box, Stack, TextField, InputAdornment,IconButton, Typography, CircularP
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import FullSize from "@/components/FullSize"
-
-// One-time Amplify config (safe no-op if done elsewhere)
-let __configured = false;
-if (!__configured) {
-  Amplify.configure(outputs);
-  __configured = true;
-}
 
 type QR = Schema["QRCode"]["type"];
 const notNull = <T,>(x: T | null | undefined): x is T => x != null;
@@ -117,7 +108,7 @@ export default function ManageCodesPage() {
         <Typography variant="h5">Manage QR Codes</Typography>
 
         {/* Responsive, full-width search */}
-        <FullSize sx={{ px: { xs: 1, sm: 2, md: 3 }, py: 2 }}>
+        {/* <FullSize sx={{ px: { xs: 1, sm: 2, md: 3 }, py: 2 }}> */}
         <TextField
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -143,7 +134,7 @@ export default function ManageCodesPage() {
             ) : null,
           }}
         />
-        </FullSize>
+        {/* </FullSize> */}
         {error && (
           <Typography color="error" variant="body2">
             {error}
