@@ -4,9 +4,12 @@
 import { useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { generateClient } from "aws-amplify/data";
-import { Amplify } from 'aws-amplify';
+import { Amplify} from 'aws-amplify';
 import outputs from "@/amplify_outputs.json";
 import { Schema } from '@/amplify/data/resource';
+import  Analytics  from '@aws-amplify/analytics';
+
+
 
 // Amplify.configure(outputs);
 
@@ -14,6 +17,7 @@ export default function ValidateQRCode() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
+
 
   useEffect(() => {
     const validateQRCode = async (): Promise<void> => {
@@ -38,6 +42,14 @@ export default function ValidateQRCode() {
         } else if (now > end) {
           router.push('/expired');
         } else {
+          Analytics.record({
+  name: 'QRCodeScanned',
+  attributes: {
+    shortId: data.shortId,
+    context: data.context ?? 'unknown',
+    destinationUrl: data.text,
+  },
+});
           window.location.replace(data.text);
         }
       } catch (error) {
