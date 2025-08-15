@@ -45,10 +45,13 @@ export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
   const router = useRouter();
 
   React.useEffect(() => {
-    const mapped = QRCodes.map((qr) => ({
+    const mapped: QRCodeRow[] = (QRCodes ?? [])
+    .filter(notNull) // fixes “qr is possibly null/undefined”
+    .map((qr) => ({
       id: qr.shortId,
       shortId: qr.shortId,
       text: qr.text,
+      category: qr.category?? "",
       startDate: qr.startDate ?? "",
       endDate: qr.endDate ?? "",
       context: qr.context ?? "",

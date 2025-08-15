@@ -1,5 +1,4 @@
 import React from "react";
-// include the metadata later
 
 type StagingBarProps ={
     stagingVersion: number;

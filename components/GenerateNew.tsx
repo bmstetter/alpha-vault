@@ -14,9 +14,8 @@ import { useRouter } from "next/navigation";
 import outputs from "@/amplify_outputs.json";
 
 
-Amplify.configure(outputs);
+// Amplify.configure(outputs);
 
-// --- Helper Functions and Data ---
 const generateShortId = () => {
   const randomString = () => Math.random().toString(36).substring(2, 8);
   return `${randomString()}-${randomString()}`;
@@ -74,6 +73,28 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
   const [shortId, setShortId] = useState<string>(generateShortId());
   const [community, setCommunity] = useState<string>("");
   const [category, setCategory] = useState<Category | "">("");
+  
+  const validUrl = (s: string) => { try { new URL(s.trim()); return true; } catch { return false; }};
+  const allFieldsValid = React.useMemo(() => {
+  // adjust these checks if you decide some fields are optional
+  const hasDates =
+    startDate instanceof Date &&
+    expirationDate instanceof Date &&
+    expirationDate! > startDate! &&
+    expirationDate! > new Date();
+
+  const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(shortId);
+
+  return Boolean(
+    url.trim() &&
+    validUrl(url) &&
+    hasDates &&
+    shortOk &&
+    community.trim() &&        // drop this if context is optional for you
+    category !== "" &&
+    qrDataUrl                   // require QR preview generated
+  );
+}, [url, startDate, expirationDate, shortId, community, category, qrDataUrl]);
 
   const router = useRouter();
 
@@ -99,7 +120,7 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
       try {
         
 
-const validateUrl = `${window.location.replace}/validate/${shortId}`;
+const validateUrl = `${window.location.origin}/validate/${shortId}`;
 const dataUrl = await QRCode.toDataURL(validateUrl, {
           errorCorrectionLevel: "H",
           width: 128,
@@ -115,7 +136,7 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
     };
 
     generateQRCode();
-  }, [url, startDate, expirationDate]);
+  }, [url, startDate, expirationDate, shortId]);
 
   const handleComplete = async () => {
     try {
@@ -185,8 +206,6 @@ const handleCopyQRCode = async () => {
   }
 };
 
-
-  
   const handleDownloadClick = () => {
   try {
     if(!qrDataUrl){
@@ -200,9 +219,9 @@ const handleCopyQRCode = async () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
     setMessageText("QR code downloaded successfully.");
     setShowMessageBox(true);
+
   } catch{
     setMessageText("Failed to download QR code.")
     setShowMessageBox(true);
@@ -293,26 +312,21 @@ const handleCopyQRCode = async () => {
           )}
 
           {qrDataUrl && (
-            <Box
-              sx={{
-                border: "1px solid #ccc",
-                padding: 2,
-                borderRadius: 1,
-                textAlign: "center",
-              }}
-            >
-              <Typography>Your URL:</Typography>
-              <Typography
-                sx={{ wordBreak: "break-word", fontWeight: "bold" }}
-                variant="body2"
-              >
-                {url}
+            <Box sx={{ border: "1px solid #ccc", p: 2, borderRadius: 1, textAlign: "center" }}>
+              <Typography>Target URL</Typography>
+              <Typography sx={{ wordBreak: "break-word", fontWeight: "bold" }} variant="body2">
+                    {url}
               </Typography>
 
               <Box mt={2}>
-                <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
-              </Box>
- <Stack spacing ={1} mt={2}>
+              <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
+        
+        {/*   <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
+                    QR Code scans to: <strong>{url}</strong>
+          </Typography> */}
+            </Box>
+
+          <Stack spacing ={1} mt={2}>
               <Button
                 variant="outlined"
                 onClick={handleCopyQRCode}
@@ -328,9 +342,7 @@ const handleCopyQRCode = async () => {
               >
                 Download QR Code
               </Button>
-
-
-              </Stack>
+            </Stack>
             </Box>
           )}
 
@@ -387,20 +399,10 @@ const handleCopyQRCode = async () => {
             >
               OK
             </Button>
-
-            <Button
-              onClick={() => router.push("/managecodes")}
-              sx={{ mt: 1 }}
-              fullWidth
-              variant="outlined"
-            >
-              View in Table
-            </Button>
           </Box>
         </>
       )}
 
-      {/* Success modal with choices: Exit or Visit Asset Page */}
       {showSuccessModal && (
         <>
           <Box

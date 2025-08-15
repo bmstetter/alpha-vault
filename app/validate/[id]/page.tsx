@@ -8,7 +8,7 @@ import { Amplify } from 'aws-amplify';
 import outputs from "@/amplify_outputs.json";
 import { Schema } from '@/amplify/data/resource';
 
-Amplify.configure(outputs);
+// Amplify.configure(outputs);
 
 export default function ValidateQRCode() {
   const params = useParams();
@@ -22,10 +22,10 @@ export default function ValidateQRCode() {
 
       try {
       const client = generateClient<Schema>();
-        const { data } = await client.models.QRCode.get({ shortId: id });
+        const { data } = await client.models.QRCode.get({ shortId: id }, { authMode: "userPool" }); 
 
         if (!data) {
-          router.push('/not-found');
+          router.push('/notfound');
           return;
         }
 
@@ -34,7 +34,7 @@ export default function ValidateQRCode() {
         const end = new Date(data.endDate);
 
         if (now < start) {
-          router.push('/not-started');
+          router.push('/notstarted');
         } else if (now > end) {
           router.push('/expired');
         } else {

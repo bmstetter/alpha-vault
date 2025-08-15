@@ -25,21 +25,11 @@ export default function RootLayout({children,}: {children: React.ReactNode;}) {
   return (
     <html lang="en">
       <body>    
-        {/* <Authenticator> */}
-        <AppRouterCacheProvider options={{ key: "mui" }}>
-          <CssBaseline />
             <ClientProviders>
-              {/* <Container maxWidth="xl" sx={{ px: { xs: 1.5, sm: 2, md: 3 }, py: { xs: 2, sm: 3 } }}>
-              */}
-                {/* <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="07/28/2025" /> */}
-                {/* <TopNavBar username="first-intial.last-name" isLoggedIn= {true} /> */}
                 <Breadcrumb/>
                   {children}
                 <Footer />
-            {/* </Container> */}
             </ClientProviders>
-          </AppRouterCacheProvider>       
-        {/* </Authenticator> */}
       </body>
     </html>
   );

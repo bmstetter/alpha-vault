@@ -12,6 +12,10 @@ const breadcrumbMap: Record<string, string> = {
   validate: "Validating",
   managecodes: "My QR Codes",
   edit: "Edit",
+  notfound: "Not Found",
+  notstarted: "Not Started",
+  error: "Error",
+  expired: "Expired"
 };
 
 export default function Breadcrumb() {

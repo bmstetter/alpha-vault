@@ -84,11 +84,11 @@ export default function Home() {
   return (
     <main style={{ padding: 16 }}>
       <GenerateNew onQRCodeCreated={() => setRefreshKey(prev => prev + 1)} />
-        <Box display="flex" justifyContent="center" mb={2}>
+        {/* <Box display="flex" justifyContent="center" mb={2}>
           <Link href="/managecodes" passHref>
             <Button variant="outlined" sx={{ mt: 4 }}>Manage QR Codes</Button>
           </Link>
-      </Box>
+      </Box> */}
     </main>
   );
 }

@@ -1,16 +1,13 @@
-
-"use client";
-
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
 "use client";
 
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
+import { Box, Typography, Stack, Button, Chip } from "@mui/material";
+import QRCode from "qrcode";
+import Image from "next/image";
 
-// Do NOT configure Amplify here. It's already done once in ClientProviders.
 const client = generateClient<Schema>();
 
 export default function AssetPage() {
@@ -20,66 +17,165 @@ export default function AssetPage() {
   const [record, setRecord] = React.useState<Schema["QRCode"]["type"] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [qrDataUrl, setQrDataUrl] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
     (async () => {
       try {
         const res = await client.models.QRCode.get(
           { shortId },
-          { authMode: "userPool" } //  use the user’s Cognito JWT (not IAM)
+          { authMode: "userPool" } // keep if your Data is private
         );
-        if (cancelled) return;
-        if (!res.data) {
-          // In a client component we can't call notFound(), so either show a message or redirect:
-          setError("Asset not found");
-        } else {
-          setRecord(res.data);
-        }
+        if (!cancelled) setRecord(res.data ?? null);
       } catch (e: any) {
-        if (!cancelled) return;
-        setError(e?.message ?? "Failed to load asset");
+        if (!cancelled) setError(e?.message ?? "Failed to load asset");
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [shortId]);
 
+  // Build & render the validator QR once we have the record
+  React.useEffect(() => {
+    if (!record) return;
+    let cancelled = false;
+
+    const validatorPath = `/validate/${record.shortId}`;
+    const validatorUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}${validatorPath}`
+        : validatorPath;
+
+    (async () => {
+      try {
+        const dataUrl = await QRCode.toDataURL(validatorUrl, {
+          errorCorrectionLevel: "H",
+          width: 192,
+          margin: 1,
+          color: { dark: "#000000", light: "#ffffff" },
+        });
+        if (!cancelled) setQrDataUrl(dataUrl);
+      } catch {
+        if (!cancelled) setQrDataUrl(null);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [record?.shortId]);
+
   if (loading) return <main style={{ padding: 32 }}>Loading…</main>;
-  if (error)
+  if (error || !record) {
     return (
-      <main style={{ padding: 32, color: "crimson" }}>
-        <p><strong>Error:</strong> {error}</p>
-        <button onClick={() => router.back()} style={{ marginTop: 12 }}>
+      <main style={{ padding: 32 }}>
+        <Typography color="error">
+          <strong>Error:</strong> {error ?? "Asset not found"}
+        </Typography>
+        <Button sx={{ mt: 2 }} variant="outlined" onClick={() => router.back()}>
           Go Back
-        </button>
+        </Button>
       </main>
     );
+  }
 
-  // record is guaranteed at this point
+  // Compute status chip
+  const startMs = Date.parse(String(record.startDate));
+  const endMs = Date.parse(String(record.endDate));
+  const now = Date.now();
+
+  let status: "not-started" | "active" | "expired" | "invalid" = "invalid";
+  if (!Number.isNaN(startMs) && !Number.isNaN(endMs)) {
+    if (now < startMs) status = "not-started";
+    else if (now > endMs) status = "expired";
+    else status = "active";
+  }
+
+  const validatorPath = `/validate/${record.shortId}`;
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("Copied!");
+    } catch {
+      alert("Copy failed.");
+    }
+  };
+
   return (
     <main style={{ padding: 32 }}>
-      <h1>QR Code Asset</h1>
-      <p><strong>ID:</strong> {record!.shortId}</p>
-      <p><strong>URL:</strong> {record!.text}</p>
-      <p><strong>Category:</strong> {record!.category}</p>
-      <p><strong>Start Date:</strong> {record!.startDate ? new Date(record!.startDate).toLocaleString() : "—"}</p>
-      <p><strong>End Date:</strong> {record!.endDate ? new Date(record!.endDate).toLocaleString() : "—"}</p>
-      <p><strong>Community:</strong> {record!.context ?? "—"}</p>
+      <Stack spacing={2}>
+        <Stack direction="row" alignItems="center" spacing={2}>
+          <Typography variant="h5">QR Code Asset</Typography>
+          <Chip
+            size="small"
+            label={
+              status === "active"
+                ? "Active"
+                : status === "not-started"
+                ? "Not started"
+                : status === "expired"
+                ? "Expired"
+                : "Invalid dates"
+            }
+            color={status === "active" ? "success" : status === "expired" ? "warning" : "default"}
+          />
+        </Stack>
 
-      <img
-        src={`https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${encodeURIComponent(record!.text)}`}
-        alt="QR Code"
-        width={128}
-        height={128}
-      />
+        <Box>
+          <Typography><strong>ID:</strong> {record.shortId}</Typography>
+          <Typography sx={{ wordBreak: "break-word" }}>
+            <strong>Destination URL:</strong> {record.text}
+          </Typography>
+          <Typography><strong>Category:</strong> {record.category}</Typography>
+          <Typography>
+            <strong>Start:</strong>{" "}
+            {record.startDate ? new Date(record.startDate).toLocaleString() : "—"}
+          </Typography>
+          <Typography>
+            <strong>End:</strong>{" "}
+            {record.endDate ? new Date(record.endDate).toLocaleString() : "—"}
+          </Typography>
+          <Typography><strong>Community:</strong> {record.context ?? "—"}</Typography>
+        </Box>
+
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={2}
+          alignItems="center"
+          justifyContent="flex-start"
+        >
+          <Box
+            onClick={() => router.push(validatorPath)}
+            sx={{
+              p: 2,
+              border: "1px solid #ddd",
+              borderRadius: 2,
+              cursor: "pointer",
+              "&:hover": { boxShadow: 3 },
+              textAlign: "center",
+            }}
+            aria-label="Scan this QR to open the validated link"
+            role="button"
+          >
+            {qrDataUrl ? (
+              <Image
+                src={qrDataUrl}
+                alt="Validated link QR code"
+                width={192}
+                height={192}
+                priority
+              />
+            ) : (
+              <Typography>Generating QR…</Typography>
+            )}
+            <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
+              Scan to Open (Validated)
+            </Typography>
+          </Box>
+
+        </Stack>
+      </Stack>
     </main>
   );
 }
