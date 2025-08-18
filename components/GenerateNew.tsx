@@ -122,22 +122,22 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
 
 const validateUrl = `${window.location.origin}/validate/${shortId}`;
 const dataUrl = await QRCode.toDataURL(validateUrl, {
-          errorCorrectionLevel: "H",
-          width: 128,
-          margin: 2,
-          color: { dark: "#000000", light: "#ffffff" },
-        });
-        setQrDataUrl(dataUrl);
-      } catch (err) {
-        console.error(err);
-        setMessageText("Failed to generate QR Code.");
-        setShowMessageBox(true);
-      }
-    };
+errorCorrectionLevel: "H",
+width: 128,
+margin: 2,
+color: { dark: "#000000", light: "#ffffff" },
+});
+setQrDataUrl(dataUrl);
+} catch (err) {
+console.error(err);
+setMessageText("Failed to generate QR Code.");
+setShowMessageBox(true);
+}
+};
 
-    generateQRCode();
-  }, [url, startDate, expirationDate, shortId]);
 
+generateQRCode();
+}, [url, startDate, expirationDate, shortId]);
   const handleComplete = async () => {
     try {
       const client = generateClient<Schema>();
