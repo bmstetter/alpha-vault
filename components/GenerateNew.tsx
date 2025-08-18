@@ -13,7 +13,6 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import outputs from "@/amplify_outputs.json";
 
-
 // Amplify.configure(outputs);
 
 const generateShortId = () => {
@@ -22,31 +21,30 @@ const generateShortId = () => {
 };
 
 const communityOptions = [
-  { label: "Wind Crest" },
-  { label: "Chatsworth"  },
-  { label: "Devonshire"},
-  { label: "Emerson Lakes"},
-  { label: "Siena Lakes"},
-  { label: "Tallgrass Creek" },
-  { label: "Charlestown" },
-  { label: "Oak Crest" },
-  { label: "Riderwood" },
-  { label: "The Grandview" },
-  { label: "Brooksby Village" },
-  { label: "Linden Ponds" },
-  { label: "Fox Run" },
-  { label: "Cedar Crest"},
-  { label: "Lantern Hill" },
-  { label: "Seabrook" },
-  { label: "Windsor Run" },
-  { label: "Ann's Choice" },
-  { label: "Maris Grove" },
-  { label: "Eagles's Trace" },
-  { label: "Highland Springs" },
-  { label: "Ashby Ponds" },
-  { label: "Avery Point" },
-  { label: "Greenspring" },
-  { label: "Woodleigh Chase" },
+  { label: "ACH" }, // Ann's Choice
+  { label: "APL" }, // Ashby Ponds
+  { label: "APR"}, // Avery Point
+  { label: "BBV"}, // Brooksby Villiage
+  { label: "CCV"}, // Cedar Crest
+  { label: "CCI" }, // Charlestown
+  { label: "DVF" }, // Devonshire
+  { label: "ETH" }, // Eagles Trace
+  { label: "ELR" }, // Emerson Lakes
+  { label: "FRV" }, // Fox Run
+  { label: "GSV" }, // Greenspring
+  { label: "HSD" }, // Highland Springs
+  { label: "LHN" }, // Lantern Hill
+  { label: "LPH"}, // Linden Ponds
+  { label: "MGC" }, // Maris Grove
+  { label: "OCV" }, // Oak Crest
+  { label: "RWV" }, // Riderwood
+  { label: "SBV" }, // Seabrook
+  { label: "SLN" }, // Siena Lakes
+  { label: "TCK" }, // Tallgrass Creek
+  { label: "TGB" }, // The Grandview
+  { label: "WCD" }, // Wind Crest
+  { label: "WRC" }, // Windsor Run
+  { label: "WCF" }, // Woodleigh Chase
 ];
 
 const CATEGORY_OPTIONS = ["Asset", "Form", "Campaign", "Feedback"] as const;
@@ -182,52 +180,52 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
     }
   };
 
-const handleCopyQRCode = async () => {
-  try {
-    if (!qrDataUrl) {
-      setMessageText("No QR Code available to copy.");
-      setShowMessageBox(true);
-      return;
-    }               
+// const handleCopyQRCode = async () => {
+//   try {
+//     if (!qrDataUrl) {
+//       setMessageText("No QR Code available to copy.");
+//       setShowMessageBox(true);
+//       return;
+//     }               
   
-   const response = await fetch(qrDataUrl);
-    const blob = await response.blob();
+//    const response = await fetch(qrDataUrl);
+//     const blob = await response.blob();
 
-    await navigator.clipboard.write([
-      new ClipboardItem({ [blob.type]: blob }),
-    ]);
+//     await navigator.clipboard.write([
+//       new ClipboardItem({ [blob.type]: blob }),
+//     ]);
 
-    setMessageText("QR Code image copied to clipboard.");
-    setShowMessageBox(true);
-  } catch (error) {
-    console.error(error);
-    setMessageText("Failed to copy QR Code image.");
-    setShowMessageBox(true);
-  }
-};
+//     setMessageText("QR Code image copied to clipboard.");
+//     setShowMessageBox(true);
+//   } catch (error) {
+//     console.error(error);
+//     setMessageText("Failed to copy QR Code image.");
+//     setShowMessageBox(true);
+//   }
+// };
 
-  const handleDownloadClick = () => {
-  try {
-    if(!qrDataUrl){
-      setMessageText("No QR Code available to download.");
-      setShowMessageBox(true);
-      return;
-    }
-    const link = document.createElement("a");
-    link.href = qrDataUrl;
-    link.download = `${shortId || "qr-code"}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setMessageText("QR code downloaded successfully.");
-    setShowMessageBox(true);
+//   const handleDownloadClick = () => {
+//   try {
+//     if(!qrDataUrl){
+//       setMessageText("No QR Code available to download.");
+//       setShowMessageBox(true);
+//       return;
+//     }
+//     const link = document.createElement("a");
+//     link.href = qrDataUrl;
+//     link.download = `${shortId || "qr-code"}.png`;
+//     document.body.appendChild(link);
+//     link.click();
+//     document.body.removeChild(link);
+//     setMessageText("QR code downloaded successfully.");
+//     setShowMessageBox(true);
 
-  } catch{
-    setMessageText("Failed to download QR code.")
-    setShowMessageBox(true);
+//   } catch{
+//     setMessageText("Failed to download QR code.")
+//     setShowMessageBox(true);
 
-  }
-}
+//   }
+// }
 
   return (
     <>
@@ -301,7 +299,7 @@ const handleCopyQRCode = async () => {
             helperText="Format: abc123-def456"
           />
 
-          {startDate && expirationDate && (
+          {/* {startDate && expirationDate && (
             <Alert severity="info" variant="outlined">
               Date Range:{" "}
               <strong>
@@ -309,9 +307,9 @@ const handleCopyQRCode = async () => {
                 {expirationDate.toLocaleDateString()}
               </strong>
             </Alert>
-          )}
+          )} */}
 
-          {qrDataUrl && (
+          {/* {qrDataUrl && (
             <Box sx={{ border: "1px solid #ccc", p: 2, borderRadius: 1, textAlign: "center" }}>
               <Typography>Target URL</Typography>
               <Typography sx={{ wordBreak: "break-word", fontWeight: "bold" }} variant="body2">
@@ -320,10 +318,6 @@ const handleCopyQRCode = async () => {
 
               <Box mt={2}>
               <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
-        
-        {/*   <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
-                    QR Code scans to: <strong>{url}</strong>
-          </Typography> */}
             </Box>
 
           <Stack spacing ={1} mt={2}>
@@ -344,7 +338,7 @@ const handleCopyQRCode = async () => {
               </Button>
             </Stack>
             </Box>
-          )}
+          )} */}
 
           <Button
             variant="contained"
