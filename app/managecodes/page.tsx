@@ -4,10 +4,13 @@ import * as React from "react";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import QRCodeHistory from "@/components/QRCodeHistory";
-import { Box, Stack, TextField, InputAdornment,IconButton, Typography, CircularProgress } from "@mui/material";
+import { Box, Stack, TextField, Button, InputAdornment,IconButton, Typography, CircularProgress } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import FullSize from "@/components/FullSize"
+import Link from "next/link";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus } from "@fortawesome/free-solid-svg-icons";
 
 type QR = Schema["QRCode"]["type"];
 const notNull = <T,>(x: T | null | undefined): x is T => x != null;
@@ -105,10 +108,24 @@ export default function ManageCodesPage() {
       }}
     >
       <Stack spacing={2}>
-        <Typography variant="h5">Manage QR Codes</Typography>
-
         {/* Responsive, full-width search */}
         {/* <FullSize sx={{ px: { xs: 1, sm: 2, md: 3 }, py: 2 }}> */}
+        <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
+          <Typography variant="h5" sx={{ flexGrow: 1 }}>
+            Manage QR Codes
+          </Typography>
+
+          <Button
+            component={Link}
+            href="/generatenew"
+            variant="contained"
+            size="small"
+            startIcon={<FontAwesomeIcon icon={faPlus} />}
+            sx={{ textTransform: "none" }}
+          >
+            New
+          </Button>
+        </Stack>
         <TextField
           value={query}
           onChange={(e) => setQuery(e.target.value)}

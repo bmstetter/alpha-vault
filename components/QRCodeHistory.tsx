@@ -132,21 +132,28 @@ export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
     setRowModesModel((prev) => ({ ...prev, [id]: { mode: GridRowModes.Edit } }));
 
   const columns: GridColDef[] = [
-    { field: "shortId", headerName: "ID", flex: 1, editable: false },
+    { field: "shortId",
+      headerName: "ID",
+      flex: 0.5, 
+      editable: false },
     {
       field: "text",
       headerName: "URL",
-      flex: 2,
+      flex: 1.5,
       editable: true,
       preProcessEditCellProps: (params) => ({
         ...params.props,
         error: !(params.props.value && isHttpUrl(String(params.props.value))),
       }),
     },
+    { field: "access",
+      headerName: "Access",
+      flex: 0.5,
+      editable: false },
     {
       field: "category",
       headerName: "Category",
-      flex: 1,
+      flex: 0.5,
       editable: true,
       preProcessEditCellProps: (params) => {
         const v = String(params.props.value ?? "");
@@ -158,16 +165,19 @@ export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
     {
       field: "startDate",
       headerName: "Start Date",
-      flex: 1,
+      flex: 0.5,
       editable: true,
     },
     {
       field: "endDate",
       headerName: "Expiration Date",
-      flex: 1,
+      flex: 0.5,
       editable: true,
     },
-    { field: "context", headerName: "Community", flex: 1, editable: true },
+    { field: "context", 
+      headerName: "Community",
+      flex: 0.5, 
+      editable: true },
     {
       field: "actions",
       type: "actions",
@@ -212,7 +222,6 @@ export default function QRCodeHistory({ QRCodes, handleDelete }: Props) {
         console.error("Row update failed:", err)
       }
       disableRowSelectionOnClick
-      autoHeight
       density="comfortable"
       // Optional: small initial sort
       initialState={{
