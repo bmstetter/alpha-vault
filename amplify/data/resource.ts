@@ -9,8 +9,8 @@ const schema = a.schema({
     text: a.string().required(),
     category: a.string().required(),
     context: a.string(),
-    startDate: a.datetime().required(), 
-    endDate: a.datetime().required(),
+    startDate: a.datetime(), 
+    endDate: a.datetime(),
     owner: a.string(),
   })
     .identifier(['shortId']) // makes the shortId the UUID

@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import { Amplify } from "aws-amplify";
-import { Button, Box, Typography, Stack, Alert, TextField, Autocomplete, FormControl, InputLabel, OutlinedInput } from "@mui/material";
+import { Button, Box, Typography, Stack, Alert, TextField, Autocomplete, FormControl, InputLabel, OutlinedInput, FormControlLabel, Checkbox } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -73,114 +73,107 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
   const [shortId, setShortId] = useState<string>(generateShortId());
   const [community, setCommunity] = useState<string>("");
   const [category, setCategory] = useState<Category | "">("");
+
+  
+
+
+const [useStartDate, setUseStartDate] = useState(false);
+const [useExpirationDate, setUseExpirationDate] = useState(false);
+
   
   const validUrl = (s: string) => { try { new URL(s.trim()); return true; } catch { return false; }};
-  const allFieldsValid = React.useMemo(() => {
-  // adjust these checks if you decide some fields are optional
-  const hasDates =
-    startDate instanceof Date &&
+
+const allFieldsValid = React.useMemo(() => {
+  const hasStartDate = !useStartDate || (startDate instanceof Date && !isNaN(startDate.getTime()));
+  const hasExpirationDate = !useExpirationDate || (
     expirationDate instanceof Date &&
-    expirationDate! > startDate! &&
-    expirationDate! > new Date();
+    (!useStartDate || !startDate || expirationDate > startDate) &&
+    expirationDate > new Date()
+  );
 
   const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(shortId);
 
   return Boolean(
     url.trim() &&
     validUrl(url) &&
-    hasDates &&
+    hasStartDate &&
+    hasExpirationDate &&
     shortOk &&
-    community.trim() &&        // drop this if context is optional for you
-    category !== "" &&
-    qrDataUrl                   // require QR preview generated
+    community.trim() &&
+    category !== ""
   );
-}, [url, startDate, expirationDate, shortId, community, category, qrDataUrl]);
+}, [url, startDate, expirationDate, shortId, community, category, useStartDate, useExpirationDate]);
+
+
 
   const router = useRouter();
 
-  useEffect(() => {
-    const generateQRCode = async () => {
-      if (!url || !startDate || !expirationDate) {
-        setQrDataUrl(null);
-        return;
-      }
+  
+  const handleComplete = async () => {
+  try {
+    const client = generateClient<Schema>();
 
-      try {
-        new URL(url.trim());
-      } catch {
-        setQrDataUrl(null);
-        return;
-      }
+    // Check for duplicate shortId
+    const existing = await client.models.QRCode.get({ shortId });
+    if (existing.data) {
+      setMessageText("Short ID already exists. Please edit the Short ID or generate a new one.");
+      setShowMessageBox(true);
+      return;
+    }
 
-      if (expirationDate <= startDate || expirationDate <= new Date()) {
-        setQrDataUrl(null);
-        return;
-      }
-
-      try {
-        
-
-const validateUrl = `${window.location.origin}/validate/${shortId}`;
-const dataUrl = await QRCode.toDataURL(validateUrl, {
-errorCorrectionLevel: "H",
-width: 128,
-margin: 2,
-color: { dark: "#000000", light: "#ffffff" },
-});
-setQrDataUrl(dataUrl);
-} catch (err) {
-console.error(err);
-setMessageText("Failed to generate QR Code.");
-setShowMessageBox(true);
-}
+    
+const payload: {
+  shortId: string;
+  text: string;
+  category: Category;
+  context: string;
+  startDate?: string;
+  endDate?: string;
+} = {
+  shortId,
+  text: url.trim(),
+  category: category as Category,
+  context: community.trim(),
 };
 
+if (useStartDate && startDate instanceof Date && !isNaN(startDate.getTime())) {
+  payload.startDate = startDate.toISOString();
+}
+if (useExpirationDate && expirationDate instanceof Date && !isNaN(expirationDate.getTime())) {
+  payload.endDate = expirationDate.toISOString();
+}
 
-generateQRCode();
-}, [url, startDate, expirationDate, shortId]);
-  const handleComplete = async () => {
-    try {
-      const client = generateClient<Schema>();
+  
 
-      // Preflight: duplicate shortId?
-      const existing = await client.models.QRCode.get({ shortId });
-      if (existing.data) {
-        setMessageText(
-          "Short ID already exists. Please edit the Short ID or generate a new one."
-        );
-        setShowMessageBox(true);
-        return;
-      }
-
-      const payload = {
-        shortId,
-        text: url.trim(),
-        category: category as Category,
-        context: community.trim(),
-        startDate: startDate!.toISOString(),
-        endDate: expirationDate!.toISOString(),
-      };
-
-      const res = await client.models.QRCode.create(payload);
-      if (res.errors?.length) {
-        setMessageText(
-          res.errors.map((e) => e.message ?? "Unknown error").join("\n")
-        );
-        setShowMessageBox(true);
-        return;
-      }
-
-      onQRCodeCreated?.();
-
-      // show success modal instead of redirecting
-      setCreatedShort(shortId);
-      setShowSuccessModal(true);
-    } catch (error: any) {
-      console.error(error);
-      setMessageText(error?.message || "Error occurred while saving QR Code.");
+    const res = await client.models.QRCode.create(payload);
+    if (res.errors?.length) {
+      setMessageText(res.errors.map((e) => e.message ?? "Unknown error").join("\n"));
       setShowMessageBox(true);
+      return;
     }
-  };
+
+    // Generate QR code after saving
+    const validateUrl = `${window.location.origin}/validate/${shortId}`;
+    const dataUrl = await QRCode.toDataURL(validateUrl, {
+      errorCorrectionLevel: "H",
+      width: 128,
+      margin: 2,
+      color: { dark: "#000000", light: "#ffffff" },
+    });
+    setQrDataUrl(dataUrl);
+
+    onQRCodeCreated?.();
+
+    
+    setCreatedShort(shortId);
+    setShowSuccessModal(true);
+  } catch (error: any) {
+    console.error(error);
+    setMessageText(error?.message || "Error occurred while saving QR Code.");
+    setShowMessageBox(true);
+  }
+};
+
 
 const handleCopyQRCode = async () => {
   try {
@@ -230,14 +223,17 @@ const handleCopyQRCode = async () => {
 }
 
   return (
-    <>
-      <main style={{ maxWidth: 480, margin: "auto", padding: 16 }}>
-        <Typography variant="h4" gutterBottom>
-          Generate QR Code
-        </Typography>
+  <>
+    <main style={{ maxWidth: 960, margin: "auto", padding: 16 }}>
+      <Typography variant="h4" gutterBottom>
+        Generate QR Code
+      </Typography>
 
-        <Stack spacing={2}>
-          <Box>
+      <Box sx={{ display: "flex", gap: 4 }}>
+        {/* Left side: Form inputs */}
+        <Box sx={{ flex: 1 }}>
+          <Stack spacing={2}>
+            {/* Paste URL */}
             <FormControl fullWidth size="small" variant="outlined">
               <InputLabel htmlFor="url-input">Paste URL</InputLabel>
               <OutlinedInput
@@ -247,40 +243,52 @@ const handleCopyQRCode = async () => {
                 onChange={(e) => setUrl(e.target.value)}
               />
             </FormControl>
-          </Box>
+<LocalizationProvider dateAdapter={AdapterDateFns}>
+<FormControlLabel
+  control={<Checkbox checked={useStartDate} onChange={(e) => setUseStartDate(e.target.checked)} />}
+  label="Use Start Date"
+/>
+{useStartDate && (
+  <DatePicker
+    label="Start Date"
+    value={startDate}
+    onChange={(date) => setStartDate(date)}
+    slotProps={{ textField: { size: "small" } }}
+    disablePast
+  />
+)}
 
-          <LocalizationProvider dateAdapter={AdapterDateFns}>
-            <DatePicker
-              label="Select Start Date"
-              value={startDate}
-              onChange={(date) => setStartDate(date)}
-              slotProps={{ textField: { size: "small" } }}
-              disablePast
+<FormControlLabel
+  control={<Checkbox checked={useExpirationDate} onChange={(e) => setUseExpirationDate(e.target.checked)} />}
+  label="Use Expiration Date"
+/>
+{useExpirationDate && (
+  <DatePicker
+    label="Expiration Date"
+    value={expirationDate}
+    onChange={(date) => setExpirationDate(date)}
+    slotProps={{ textField: { size: "small" } }}
+    minDate={useStartDate ? startDate || undefined : undefined}
+  />
+)}
+</LocalizationProvider>
+
+            {/* Category */}
+            <Autocomplete
+              options={[...CATEGORY_OPTIONS] as unknown as string[]}
+              value={category || null}
+              onChange={(_, newValue) =>
+                setCategory((newValue as Category) || "")
+              }
+              renderInput={(params) => (
+                <TextField {...params} label="Category" fullWidth size="small" />
+              )}
+              disableClearable={false}
+              clearOnEscape
+              isOptionEqualToValue={(option, value) => option === value}
             />
-            <DatePicker
-              label="Select Expiration Date"
-              value={expirationDate}
-              onChange={(date) => setExpirationDate(date)}
-              slotProps={{ textField: { size: "small" } }}
-              minDate={startDate || undefined}
-            />
-          </LocalizationProvider>
 
-          {/* Category (clearable Autocomplete) */}
-          <Autocomplete
-            options={[...CATEGORY_OPTIONS] as unknown as string[]}
-            value={category || null}
-            onChange={(_, newValue) =>
-              setCategory((newValue as Category) || "")
-            }
-            renderInput={(params) => (
-              <TextField {...params} label="Category" fullWidth size="small" />
-            )}
-            disableClearable={false}
-            clearOnEscape
-            isOptionEqualToValue={(option, value) => option === value}
-          />
-
+            {/* Community */}
             <Autocomplete
               options={communityOptions.map((c) => c.label)}
               value={community}
@@ -292,175 +300,170 @@ const handleCopyQRCode = async () => {
               isOptionEqualToValue={(option, value) => option === value}
             />
 
-          <TextField
-            label="Short ID"
-            value={shortId}
-            onChange={(e) => setShortId(e.target.value)}
-            fullWidth
-            size="small"
-            helperText="Format: abc123-def456"
-          />
+            {/* Short ID */}
+            <TextField
+              label="Short ID"
+              value={shortId}
+              onChange={(e) => setShortId(e.target.value)}
+              fullWidth
+              size="small"
+              helperText="Format: abc123-def456"
+            />
 
-          {startDate && expirationDate && (
-            <Alert severity="info" variant="outlined">
-              Date Range:{" "}
-              <strong>
-                {startDate.toLocaleDateString()} –{" "}
-                {expirationDate.toLocaleDateString()}
-              </strong>
-            </Alert>
-          )}
+           
 
-          {qrDataUrl && (
-            <Box sx={{ border: "1px solid #ccc", p: 2, borderRadius: 1, textAlign: "center" }}>
-              <Typography>Target URL</Typography>
-              <Typography sx={{ wordBreak: "break-word", fontWeight: "bold" }} variant="body2">
-                    {url}
-              </Typography>
+            {/* Save Button */}
+            <Button
+              variant="contained"
+              fullWidth
+              onClick={handleComplete}
+              disabled={!allFieldsValid}
+            >
+              Complete & Save
+            </Button>
+          </Stack>
+        </Box>
 
-              <Box mt={2}>
+        {/* Right side: QR Code Preview */}
+        {qrDataUrl && (
+          <Box
+            sx={{
+              width: 240,
+              border: "1px solid #ccc",
+              p: 2,
+              borderRadius: 1,
+              textAlign: "center",
+            }}
+          >
+            <Typography>Target URL</Typography>
+            <Typography
+              sx={{ wordBreak: "break-word", fontWeight: "bold" }}
+              variant="body2"
+            >
+              {url}
+            </Typography>
+
+            <Box mt={2}>
               <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
-        
-        {/*   <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
-                    QR Code scans to: <strong>{url}</strong>
-          </Typography> */}
             </Box>
 
-          <Stack spacing ={1} mt={2}>
-              <Button
-                variant="outlined"
-                onClick={handleCopyQRCode}
-                sx={{ mt: 2 }}
-                fullWidth
-              >
+            <Stack spacing={1} mt={2}>
+              <Button variant="outlined" onClick={handleCopyQRCode} fullWidth>
                 Copy QR Code
               </Button>
-               <Button
-              variant="outlined"
-              onClick={handleDownloadClick}
-              fullWidth
-              >
+              <Button variant="outlined" onClick={handleDownloadClick} fullWidth>
                 Download QR Code
               </Button>
             </Stack>
-            </Box>
-          )}
+          </Box>
+        )}
+      </Box>
+    </main>
 
+    {/* Message Modal */}
+    {showMessageBox && (
+      <>
+        <Box
+          sx={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
+            zIndex: 1299,
+          }}
+        />
+        <Box
+          sx={{
+            position: "fixed",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            backgroundColor: "background.paper",
+            boxShadow: 3,
+            padding: 2,
+            borderRadius: 1,
+            zIndex: 1300,
+            minWidth: 300,
+            textAlign: "center",
+          }}
+          role="alertdialog"
+          aria-modal="true"
+        >
+          <Typography>{messageText}</Typography>
           <Button
+            onClick={() => setShowMessageBox(false)}
+            autoFocus
+            sx={{ mt: 2 }}
             variant="contained"
             fullWidth
-            onClick={handleComplete}
-            disabled={!allFieldsValid}
           >
-            Complete &amp; Save
+            OK
           </Button>
-        </Stack>
-      </main>
+        </Box>
+      </>
+    )}
 
-      {/* Generic message / error modal */}
-      {showMessageBox && (
-        <>
-          <Box
-            sx={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100vw",
-              height: "100vh",
-              backgroundColor: "rgba(0, 0, 0, 0.4)",
-              zIndex: 1299,
-            }}
-          />
-          <Box
-            sx={{
-              position: "fixed",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              backgroundColor: "background.paper",
-              boxShadow: 3,
-              padding: 2,
-              borderRadius: 1,
-              zIndex: 1300,
-              minWidth: 300,
-              textAlign: "center",
-            }}
-            role="alertdialog"
-            aria-modal="true"
-          >
-            <Typography>{messageText}</Typography>
+    {/* Success Modal */}
+    {showSuccessModal && (
+      <>
+        <Box
+          sx={{
+            position: "fixed",
+            inset: 0,
+            bgcolor: "rgba(0,0,0,0.4)",
+            zIndex: 1400,
+          }}
+        />
+        <Box
+          sx={{
+            position: "fixed",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            bgcolor: "background.paper",
+            boxShadow: 4,
+            p: 3,
+            borderRadius: 1,
+            zIndex: 1401,
+            minWidth: 320,
+            textAlign: "center",
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="qr-saved-title"
+        >
+          <Typography id="qr-saved-title" variant="h6" gutterBottom>
+            QR Code Saved
+          </Typography>
+          <Typography variant="body2" sx={{ mb: 2 }}>
+            {createdShort
+              ? `ID: ${createdShort}`
+              : "Your QR code has been saved successfully."}
+          </Typography>
 
+          <Stack spacing={1}>
             <Button
-              onClick={() => setShowMessageBox(false)}
-              autoFocus
-              sx={{ mt: 2 }}
               variant="contained"
+              onClick={() => {
+                if (createdShort) router.push(`/assets/${createdShort}`);
+              }}
               fullWidth
             >
-              OK
+              Visit Asset Page
             </Button>
-          </Box>
-        </>
-      )}
-
-      {showSuccessModal && (
-        <>
-          <Box
-            sx={{
-              position: "fixed",
-              inset: 0,
-              bgcolor: "rgba(0,0,0,0.4)",
-              zIndex: 1400,
-            }}
-          />
-          <Box
-            sx={{
-              position: "fixed",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              bgcolor: "background.paper",
-              boxShadow: 4,
-              p: 3,
-              borderRadius: 1,
-              zIndex: 1401,
-              minWidth: 320,
-              textAlign: "center",
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="qr-saved-title"
-          >
-            <Typography id="qr-saved-title" variant="h6" gutterBottom>
-              QR Code Saved
-            </Typography>
-            <Typography variant="body2" sx={{ mb: 2 }}>
-              {createdShort
-                ? `ID: ${createdShort}`
-                : "Your QR code has been saved successfully."}
-            </Typography>
-
-            <Stack spacing={1}>
-              <Button
-                variant="contained"
-                onClick={() => {
-                  if (createdShort) router.push(`/assets/${createdShort}`);
-                }}
-                fullWidth
-              >
-                Visit Asset Page
-              </Button>
-              <Button
-                variant="outlined"
-                onClick={() => setShowSuccessModal(false)}
-                fullWidth
-              >
-                Exit
-              </Button>
-            </Stack>
-          </Box>
-        </>
-      )}
-    </>
-  );
+            <Button
+              variant="outlined"
+              onClick={() => setShowSuccessModal(false)}
+              fullWidth
+            >
+              Exit
+            </Button>
+          </Stack>
+        </Box>
+      </>
+    )}
+  </>
+);
 }
