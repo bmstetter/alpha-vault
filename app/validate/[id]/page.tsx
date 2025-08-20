@@ -35,11 +35,30 @@ if (!data) { router.replace("/notfound"); return; }
 
 
 const now = Date.now();
-const start = Date.parse(String(data.startDate));
-const end = Date.parse(String(data.endDate));
-if (Number.isNaN(start) || Number.isNaN(end)) { router.replace("/error"); return; }
-if (now < start) { router.replace("/notstarted"); return; }
-if (now > end) { router.replace("/expired"); return; }
+
+if (data.startDate) {
+  const start = Date.parse(data.startDate);
+  if (Number.isNaN(start)) {
+    router.replace("/error");
+    return;
+  }
+  if (now < start) {
+    router.replace("/notstarted");
+    return;
+  }
+}
+
+if (data.endDate) {
+  const end = Date.parse(data.endDate);
+  if (Number.isNaN(end)) {
+    router.replace("/error");
+    return;
+  }
+  if (now > end) {
+    router.replace("/expired");
+    return;
+  }
+}
 
 
 // Record Pinpoint event (non-blocking)
