@@ -5,13 +5,17 @@ import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import { Amplify } from "aws-amplify";
-import { Button, Box, Typography, Stack, Alert, TextField, Autocomplete, FormControl, InputLabel, OutlinedInput, FormControlLabel, Checkbox } from "@mui/material";
+import { Button, Box, Typography, Stack, Alert, TextField, Autocomplete, FormControl, InputLabel, OutlinedInput, FormControlLabel, Checkbox, ToggleButtonGroup, ToggleButton } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import outputs from "@/amplify_outputs.json";
+import LinkIcon from "@mui/icons-material/Link";
+import DescriptionIcon from "@mui/icons-material/Description";
+import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
+
 
 
 // Amplify.configure(outputs);
@@ -49,8 +53,8 @@ const communityOptions = [
   { label: "Woodleigh Chase" },
 ];
 
-const CATEGORY_OPTIONS = ["Asset", "Form", "Campaign", "Feedback"] as const;
-type Category = typeof CATEGORY_OPTIONS[number];
+
+
 
 type Props = {
   onQRCodeCreated?: () => void;
@@ -72,13 +76,28 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
   const [expirationDate, setExpirationDate] = useState<Date | null>(null);
   const [shortId, setShortId] = useState<string>(generateShortId());
   const [community, setCommunity] = useState<string>("");
-  const [category, setCategory] = useState<Category | "">("");
+  
 
   
 
 
 const [useStartDate, setUseStartDate] = useState(false);
 const [useExpirationDate, setUseExpirationDate] = useState(false);
+
+const [category, setCategory] = useState<Category | "">("");
+
+
+type Category = "url" | "form" | "document/video";
+
+
+const handleCategoryChange = (
+  event: React.MouseEvent<HTMLElement>,
+  newCategory: Category | null
+) => {
+  if (newCategory !== null) {
+    setCategory(newCategory);
+  }
+};
 
   
   const validUrl = (s: string) => { try { new URL(s.trim()); return true; } catch { return false; }};
@@ -229,19 +248,63 @@ const handleCopyQRCode = async () => {
         Generate QR Code
       </Typography>
 
+  
+
+
+<Stack spacing={2} alignItems="center" sx = {{mb: 4}}>
+  <Typography variant="h6">Select Category</Typography>
+ 
+  <ToggleButtonGroup
+    value={category}
+    exclusive
+    onChange={handleCategoryChange}
+    aria-label="Category selection"
+    
+  >
+    <ToggleButton value="url" aria-label="URL">
+      <LinkIcon />
+      <Typography variant="body2" ml={1}>URL</Typography>
+    </ToggleButton>
+    <ToggleButton value="form" aria-label="Form">
+      <DescriptionIcon />
+      <Typography variant="body2" ml={1}>Form</Typography>
+    </ToggleButton>
+    <ToggleButton value="document/video" aria-label="Document or Video">
+      <VideoLibraryIcon />
+      <Typography variant="body2" ml={1}>Document/Video</Typography>
+    </ToggleButton>
+  </ToggleButtonGroup>
+</Stack>
+
+
+
       <Box sx={{ display: "flex", gap: 4 }}>
         {/* Left side: Form inputs */}
         <Box sx={{ flex: 1 }}>
           <Stack spacing={2}>
             {/* Paste URL */}
-            <FormControl fullWidth size="small" variant="outlined">
-              <InputLabel htmlFor="url-input">Paste URL</InputLabel>
-              <OutlinedInput
-                id="url-input"
-                label="Paste URL"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-              />
+            <FormControl fullWidth size="small" variant="outlined">       
+<InputLabel htmlFor="url-input">
+  {category === "form"
+    ? "Paste Form Link"
+    : category === "document/video"
+    ? "Paste Document or Video Link"
+    : "Paste URL"}
+  </InputLabel>
+              
+<OutlinedInput
+  id="url-input"
+  label={
+    category === "form"
+      ? "Paste Form"
+      : category === "document/video"
+      ? "Paste Document or Video Link"
+      : "Paste URL"
+  }
+  value={url}
+  onChange={(e) => setUrl(e.target.value)}
+/>
+
             </FormControl>
 <LocalizationProvider dateAdapter={AdapterDateFns}>
 <FormControlLabel
@@ -273,20 +336,6 @@ const handleCopyQRCode = async () => {
 )}
 </LocalizationProvider>
 
-            {/* Category */}
-            <Autocomplete
-              options={[...CATEGORY_OPTIONS] as unknown as string[]}
-              value={category || null}
-              onChange={(_, newValue) =>
-                setCategory((newValue as Category) || "")
-              }
-              renderInput={(params) => (
-                <TextField {...params} label="Category" fullWidth size="small" />
-              )}
-              disableClearable={false}
-              clearOnEscape
-              isOptionEqualToValue={(option, value) => option === value}
-            />
 
             {/* Community */}
             <Autocomplete
