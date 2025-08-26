@@ -9,8 +9,9 @@ const schema = a.schema({
     text: a.string().required(),
     category: a.string().required(),
     context: a.string(),
-    startDate: a.datetime().required(), 
-    endDate: a.datetime().required(),
+    access: a.string(),
+    startDate: a.datetime(),
+    endDate: a.datetime(),
     owner: a.string(),
     scanCount: a.integer(),
   })

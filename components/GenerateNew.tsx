@@ -4,16 +4,15 @@ import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import { Amplify } from "aws-amplify";
-import { Button, Box, Typography, Stack, Alert, TextField, Autocomplete, FormControl, InputLabel, OutlinedInput } from "@mui/material";
+import {
+  Button, Box, Typography,
+  Stack, TextField, Autocomplete,
+  FormControl, InputLabel, OutlinedInput
+} from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import outputs from "@/amplify_outputs.json";
-
-// Amplify.configure(outputs);
 
 const generateShortId = () => {
   const randomString = () => Math.random().toString(36).substring(2, 8);
@@ -21,34 +20,19 @@ const generateShortId = () => {
 };
 
 const communityOptions = [
-  { label: "ACH" }, // Ann's Choice
-  { label: "APL" }, // Ashby Ponds
-  { label: "APR"}, // Avery Point
-  { label: "BBV"}, // Brooksby Villiage
-  { label: "CCV"}, // Cedar Crest
-  { label: "CCI" }, // Charlestown
-  { label: "DVF" }, // Devonshire
-  { label: "ETH" }, // Eagles Trace
-  { label: "ELR" }, // Emerson Lakes
-  { label: "FRV" }, // Fox Run
-  { label: "GSV" }, // Greenspring
-  { label: "HSD" }, // Highland Springs
-  { label: "LHN" }, // Lantern Hill
-  { label: "LPH"}, // Linden Ponds
-  { label: "MGC" }, // Maris Grove
-  { label: "OCV" }, // Oak Crest
-  { label: "RWV" }, // Riderwood
-  { label: "SBV" }, // Seabrook
-  { label: "SLN" }, // Siena Lakes
-  { label: "TCK" }, // Tallgrass Creek
-  { label: "TGB" }, // The Grandview
-  { label: "WCD" }, // Wind Crest
-  { label: "WRC" }, // Windsor Run
-  { label: "WCF" }, // Woodleigh Chase
+  { label: "ACH" }, { label: "APL" }, { label: "APR" }, { label: "BBV" },
+  { label: "CCV" }, { label: "CCI" }, { label: "DVF" }, { label: "ETH" },
+  { label: "ELR" }, { label: "FRV" }, { label: "GSV" }, { label: "HSD" },
+  { label: "LHN" }, { label: "LPH" }, { label: "MGC" }, { label: "OCV" },
+  { label: "RWV" }, { label: "SBV" }, { label: "SLN" }, { label: "TCK" },
+  { label: "TGB" }, { label: "WCD" }, { label: "WRC" }, { label: "WCF" },
 ];
 
 const CATEGORY_OPTIONS = ["Asset", "Form", "Campaign", "Feedback"] as const;
-type Category = typeof CATEGORY_OPTIONS[number];
+type Category = (typeof CATEGORY_OPTIONS)[number];
+
+const ACCESS_OPTIONS = ["Public", "Private"] as const;
+type Access = (typeof ACCESS_OPTIONS)[number];
 
 type Props = {
   onQRCodeCreated?: () => void;
@@ -71,28 +55,39 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
   const [shortId, setShortId] = useState<string>(generateShortId());
   const [community, setCommunity] = useState<string>("");
   const [category, setCategory] = useState<Category | "">("");
-  
-  const validUrl = (s: string) => { try { new URL(s.trim()); return true; } catch { return false; }};
+
+  // NEW: Access with default "Private"
+  const [access, setAccess] = useState<Access>("Private");
+
+  const validUrl = (s: string) => {
+    try {
+      new URL(s.trim());
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const allFieldsValid = React.useMemo(() => {
-  // adjust these checks if you decide some fields are optional
-  const hasDates =
-    startDate instanceof Date &&
-    expirationDate instanceof Date &&
-    expirationDate! > startDate! &&
-    expirationDate! > new Date();
+    const hasDates =
+      startDate instanceof Date &&
+      expirationDate instanceof Date &&
+      expirationDate! > startDate! &&
+      expirationDate! > new Date();
 
-  const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(shortId);
+    const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(shortId);
 
-  return Boolean(
-    url.trim() &&
-    validUrl(url) &&
-    hasDates &&
-    shortOk &&
-    community.trim() &&        // drop this if context is optional for you
-    category !== "" &&
-    qrDataUrl                   // require QR preview generated
-  );
-}, [url, startDate, expirationDate, shortId, community, category, qrDataUrl]);
+    return Boolean(
+      url.trim() &&
+        validUrl(url) &&
+        hasDates &&
+        shortOk &&
+        community.trim() &&
+        category !== "" &&
+        access && // required
+        qrDataUrl // require QR preview generated
+    );
+  }, [url, startDate, expirationDate, shortId, community, category, access, qrDataUrl]);
 
   const router = useRouter();
 
@@ -116,10 +111,8 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
       }
 
       try {
-        
-
-const validateUrl = `${window.location.origin}/validate/${shortId}`;
-const dataUrl = await QRCode.toDataURL(validateUrl, {
+        const validateUrl = `${window.location.origin}/validate/${shortId}`;
+        const dataUrl = await QRCode.toDataURL(validateUrl, {
           errorCorrectionLevel: "H",
           width: 128,
           margin: 2,
@@ -143,9 +136,7 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
       // Preflight: duplicate shortId?
       const existing = await client.models.QRCode.get({ shortId });
       if (existing.data) {
-        setMessageText(
-          "Short ID already exists. Please edit the Short ID or generate a new one."
-        );
+        setMessageText("Short ID already exists. Please edit the Short ID or generate a new one.");
         setShowMessageBox(true);
         return;
       }
@@ -155,15 +146,14 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
         text: url.trim(),
         category: category as Category,
         context: community.trim(),
+        access, // save Access
         startDate: startDate!.toISOString(),
         endDate: expirationDate!.toISOString(),
       };
 
       const res = await client.models.QRCode.create(payload);
       if (res.errors?.length) {
-        setMessageText(
-          res.errors.map((e) => e.message ?? "Unknown error").join("\n")
-        );
+        setMessageText(res.errors.map((e) => e.message ?? "Unknown error").join("\n"));
         setShowMessageBox(true);
         return;
       }
@@ -179,53 +169,6 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
       setShowMessageBox(true);
     }
   };
-
-// const handleCopyQRCode = async () => {
-//   try {
-//     if (!qrDataUrl) {
-//       setMessageText("No QR Code available to copy.");
-//       setShowMessageBox(true);
-//       return;
-//     }               
-  
-//    const response = await fetch(qrDataUrl);
-//     const blob = await response.blob();
-
-//     await navigator.clipboard.write([
-//       new ClipboardItem({ [blob.type]: blob }),
-//     ]);
-
-//     setMessageText("QR Code image copied to clipboard.");
-//     setShowMessageBox(true);
-//   } catch (error) {
-//     console.error(error);
-//     setMessageText("Failed to copy QR Code image.");
-//     setShowMessageBox(true);
-//   }
-// };
-
-//   const handleDownloadClick = () => {
-//   try {
-//     if(!qrDataUrl){
-//       setMessageText("No QR Code available to download.");
-//       setShowMessageBox(true);
-//       return;
-//     }
-//     const link = document.createElement("a");
-//     link.href = qrDataUrl;
-//     link.download = `${shortId || "qr-code"}.png`;
-//     document.body.appendChild(link);
-//     link.click();
-//     document.body.removeChild(link);
-//     setMessageText("QR code downloaded successfully.");
-//     setShowMessageBox(true);
-
-//   } catch{
-//     setMessageText("Failed to download QR code.")
-//     setShowMessageBox(true);
-
-//   }
-// }
 
   return (
     <>
@@ -246,6 +189,17 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
               />
             </FormControl>
           </Box>
+          {/* Access (default Private) */}
+          <Autocomplete
+            options={[...ACCESS_OPTIONS] as unknown as string[]}
+            value={access} // non-null
+            onChange={(_, newValue) => setAccess((newValue as Access) ?? "Private")}
+            renderInput={(params) => (
+              <TextField {...params} label="Access" fullWidth size="small" />
+            )}
+            disableClearable
+            isOptionEqualToValue={(option, value) => option === value}
+          />
 
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <DatePicker
@@ -264,13 +218,11 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
             />
           </LocalizationProvider>
 
-          {/* Category (clearable Autocomplete) */}
+          {/* Category */}
           <Autocomplete
             options={[...CATEGORY_OPTIONS] as unknown as string[]}
             value={category || null}
-            onChange={(_, newValue) =>
-              setCategory((newValue as Category) || "")
-            }
+            onChange={(_, newValue) => setCategory((newValue as Category) || "")}
             renderInput={(params) => (
               <TextField {...params} label="Category" fullWidth size="small" />
             )}
@@ -279,16 +231,17 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
             isOptionEqualToValue={(option, value) => option === value}
           />
 
-            <Autocomplete
-              options={communityOptions.map((c) => c.label)}
-              value={community}
-              onChange={(_, newValue) => setCommunity(newValue || "")}
-              onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
-              renderInput={(params) => (
-                <TextField {...params} label="Community" fullWidth size="small" />
-              )}
-              isOptionEqualToValue={(option, value) => option === value}
-            />
+          {/* Community */}
+          <Autocomplete
+            options={communityOptions.map((c) => c.label)}
+            value={community}
+            onChange={(_, newValue) => setCommunity(newValue || "")}
+            onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
+            renderInput={(params) => (
+              <TextField {...params} label="Community" fullWidth size="small" />
+            )}
+            isOptionEqualToValue={(option, value) => option === value}
+          />
 
           <TextField
             label="Short ID"
@@ -298,47 +251,6 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
             size="small"
             helperText="Format: abc123-def456"
           />
-
-          {/* {startDate && expirationDate && (
-            <Alert severity="info" variant="outlined">
-              Date Range:{" "}
-              <strong>
-                {startDate.toLocaleDateString()} –{" "}
-                {expirationDate.toLocaleDateString()}
-              </strong>
-            </Alert>
-          )} */}
-
-          {/* {qrDataUrl && (
-            <Box sx={{ border: "1px solid #ccc", p: 2, borderRadius: 1, textAlign: "center" }}>
-              <Typography>Target URL</Typography>
-              <Typography sx={{ wordBreak: "break-word", fontWeight: "bold" }} variant="body2">
-                    {url}
-              </Typography>
-
-              <Box mt={2}>
-              <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
-            </Box>
-
-          <Stack spacing ={1} mt={2}>
-              <Button
-                variant="outlined"
-                onClick={handleCopyQRCode}
-                sx={{ mt: 2 }}
-                fullWidth
-              >
-                Copy QR Code
-              </Button>
-               <Button
-              variant="outlined"
-              onClick={handleDownloadClick}
-              fullWidth
-              >
-                Download QR Code
-              </Button>
-            </Stack>
-            </Box>
-          )} */}
 
           <Button
             variant="contained"
@@ -397,6 +309,7 @@ const dataUrl = await QRCode.toDataURL(validateUrl, {
         </>
       )}
 
+      {/* Success modal */}
       {showSuccessModal && (
         <>
           <Box

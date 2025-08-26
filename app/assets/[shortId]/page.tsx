@@ -168,6 +168,7 @@ export default function AssetPage() {
         </Stack>
 
         <Box>
+          <Typography><strong>{record.access}</strong> </Typography>
           <Typography><strong>ID:</strong> {record.shortId}</Typography>
           <Typography sx={{ wordBreak: "break-word" }}>
             <strong>Destination URL:</strong> {record.text}
