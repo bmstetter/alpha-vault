@@ -1,56 +1,92 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { generateClient } from "aws-amplify/data";
-import { Amplify } from 'aws-amplify';
-import outputs from "@/amplify_outputs.json";
-import { Schema } from '@/amplify/data/resource';
+import type { Schema } from "@/amplify/data/resource";
+// import { record } from "@aws-amplify/analytics"; // v6 modular analytics
 
-// Amplify.configure(outputs);
+
+const client = generateClient<Schema>();
+
 
 export default function ValidateQRCode() {
-  const params = useParams();
-  const router = useRouter();
-  const id = params.id as string;
-
-  useEffect(() => {
-    const validateQRCode = async (): Promise<void> => {
-      if (!id) return;
+const { id } = useParams() as { id: string };
+const router = useRouter();
 
 
-      try {
-      const client = generateClient<Schema>();
-        const { data } = await client.models.QRCode.get({ shortId: id }, { authMode: "userPool" }); 
+useEffect(() => {
+if (!id) return;
+let cancelled = false;
 
-        if (!data) {
-          router.push('/notfound');
-          return;
-        }
 
-        const now = new Date();
-        const start = new Date(data.startDate);
-        const end = new Date(data.endDate);
+(async () => {
+try {
+// Signed-in read (your app is private)
+const res = await client.models.QRCode.get(
+{ shortId: id },
+{ authMode: "userPool" }
+);
+const data = res.data;
 
-        if (now < start) {
-          router.push('/notstarted');
-        } else if (now > end) {
-          router.push('/expired');
-        } else {
-          window.location.replace(data.text);
-        }
-      } catch (error) {
-        console.error('Error validating QR code:', error);
-      router.push('/error'); // Optional: redirect to a generic error page
-      }
-    };
-// for testing add /validate/[id] to back of url for now
-    validateQRCode();
+
+if (!data) { router.replace("/notfound"); return; }
+
+
+const now = Date.now();
+
+if (data.startDate) {
+  const start = Date.parse(data.startDate);
+  if (Number.isNaN(start)) {
+    router.replace("/error");
+    return;
+  }
+  if (now < start) {
+    router.replace("/notstarted");
+    return;
+  }
+}
+
+if (data.endDate) {
+  const end = Date.parse(data.endDate);
+  if (Number.isNaN(end)) {
+    router.replace("/error");
+    return;
+  }
+  if (now > end) {
+    router.replace("/expired");
+    return;
+  }
+}
+
+
+// Record Pinpoint event (non-blocking)
+// try {
+// await record({
+// name: "QRCodeScanned",
+// attributes: {
+// shortId: data.shortId,
+// category: data.category ?? "unknown",
+// context: data.context ?? "unknown",
+// },
+// });
+// } catch (e) {
+// console.warn("Analytics.record failed (non-blocking):", e);
+// }
+
+
+if (!cancelled) window.location.replace(data.text);
+} catch (err) {
+console.error("Error validating QR code:", err);
+router.replace("/error");
+}
+})();
+
+
+return () => { cancelled = true; };
 }, [id, router]);
-  return (
-<div style={{ padding: 20 }}>
-    <p>Validating QR Code...</p>
-    </div>
-  );
 
+
+return <div style={{ padding: 20 }}>Validating QR Code…</div>;
 }
