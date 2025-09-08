@@ -17,6 +17,7 @@ import outputs from "@/amplify_outputs.json";
 import LinkIcon from "@mui/icons-material/Link";
 import DescriptionIcon from "@mui/icons-material/Description";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
+import Image from "next/image";
 
 
 
@@ -141,7 +142,7 @@ const payload: {
   text: url.trim(),
   category: category as Category,
   context: community.trim(),
-       // save Access
+     // save Access
 };
 
 if (useStartDate && startDate instanceof Date && !isNaN(startDate.getTime())) {
@@ -309,13 +310,6 @@ const handleCopyQRCode = async () => {
     disablePast
   />
 )}
-<DatePicker
-              label="Select Start Date"
-              value={startDate}
-              onChange={(date) => setStartDate(date)}
-              slotProps={{ textField: { size: "small" } }}
-              disablePast
-            />
 <FormControlLabel
   control={<Checkbox checked={useExpirationDate} onChange={(e) => setUseExpirationDate(e.target.checked)} />}
   label="Use Expiration Date"
