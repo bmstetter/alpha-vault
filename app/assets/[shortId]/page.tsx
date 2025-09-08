@@ -116,7 +116,7 @@ export default function AssetPage() {
                 ? "Not started"
                 : status === "expired"
                 ? "Expired"
-                : "Invalid dates"
+                : "No Dates Provided"
             }
             color={status === "active" ? "success" : status === "expired" ? "warning" : "default"}
           />
