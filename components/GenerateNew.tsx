@@ -4,12 +4,14 @@ import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import { Amplify } from "aws-amplify";
-import { Button, Box, Typography, Stack, Alert, TextField, Autocomplete, FormControl, InputLabel, OutlinedInput, FormControlLabel, Checkbox, ToggleButtonGroup, ToggleButton } from "@mui/material";
+import {
+  Button, Box, Typography,
+  Stack, TextField, Autocomplete,
+  FormControl, InputLabel, OutlinedInput, FormControlLabel, Checkbox, ToggleButtonGroup, ToggleButton
+} from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import outputs from "@/amplify_outputs.json";
 import LinkIcon from "@mui/icons-material/Link";
@@ -26,35 +28,19 @@ const generateShortId = () => {
 };
 
 const communityOptions = [
-  { label: "Wind Crest" },
-  { label: "Chatsworth"  },
-  { label: "Devonshire"},
-  { label: "Emerson Lakes"},
-  { label: "Siena Lakes"},
-  { label: "Tallgrass Creek" },
-  { label: "Charlestown" },
-  { label: "Oak Crest" },
-  { label: "Riderwood" },
-  { label: "The Grandview" },
-  { label: "Brooksby Village" },
-  { label: "Linden Ponds" },
-  { label: "Fox Run" },
-  { label: "Cedar Crest"},
-  { label: "Lantern Hill" },
-  { label: "Seabrook" },
-  { label: "Windsor Run" },
-  { label: "Ann's Choice" },
-  { label: "Maris Grove" },
-  { label: "Eagles's Trace" },
-  { label: "Highland Springs" },
-  { label: "Ashby Ponds" },
-  { label: "Avery Point" },
-  { label: "Greenspring" },
-  { label: "Woodleigh Chase" },
+  { label: "ACH" }, { label: "APL" }, { label: "APR" }, { label: "BBV" },
+  { label: "CCV" }, { label: "CCI" }, { label: "DVF" }, { label: "ETH" },
+  { label: "ELR" }, { label: "FRV" }, { label: "GSV" }, { label: "HSD" },
+  { label: "LHN" }, { label: "LPH" }, { label: "MGC" }, { label: "OCV" },
+  { label: "RWV" }, { label: "SBV" }, { label: "SLN" }, { label: "TCK" },
+  { label: "TGB" }, { label: "WCD" }, { label: "WRC" }, { label: "WCF" },
 ];
 
+const CATEGORY_OPTIONS = ["Asset", "Form", "Campaign", "Feedback"] as const;
+type Category = (typeof CATEGORY_OPTIONS)[number];
 
-
+const ACCESS_OPTIONS = ["Public", "Private"] as const;
+type Access = (typeof ACCESS_OPTIONS)[number];
 
 type Props = {
   onQRCodeCreated?: () => void;
@@ -98,6 +84,8 @@ const handleCategoryChange = (
     setCategory(newCategory);
   }
 };
+  // NEW: Access with default "Private"
+  const [access, setAccess] = useState<Access>("Private");
 
   
   const validUrl = (s: string) => { try { new URL(s.trim()); return true; } catch { return false; }};
@@ -110,7 +98,7 @@ const allFieldsValid = React.useMemo(() => {
     expirationDate > new Date()
   );
 
-  const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(shortId);
+    const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(shortId);
 
   return Boolean(
     url.trim() &&
@@ -121,7 +109,7 @@ const allFieldsValid = React.useMemo(() => {
     community.trim() &&
     category !== ""
   );
-}, [url, startDate, expirationDate, shortId, community, category, useStartDate, useExpirationDate]);
+}, [url, startDate, expirationDate, shortId, community, category, access, useStartDate, useExpirationDate]);
 
 
 
@@ -153,6 +141,7 @@ const payload: {
   text: url.trim(),
   category: category as Category,
   context: community.trim(),
+       // save Access
 };
 
 if (useStartDate && startDate instanceof Date && !isNaN(startDate.getTime())) {
@@ -320,7 +309,13 @@ const handleCopyQRCode = async () => {
     disablePast
   />
 )}
-
+<DatePicker
+              label="Select Start Date"
+              value={startDate}
+              onChange={(date) => setStartDate(date)}
+              slotProps={{ textField: { size: "small" } }}
+              disablePast
+            />
 <FormControlLabel
   control={<Checkbox checked={useExpirationDate} onChange={(e) => setUseExpirationDate(e.target.checked)} />}
   label="Use Expiration Date"
@@ -337,17 +332,17 @@ const handleCopyQRCode = async () => {
 </LocalizationProvider>
 
 
-            {/* Community */}
-            <Autocomplete
-              options={communityOptions.map((c) => c.label)}
-              value={community}
-              onChange={(_, newValue) => setCommunity(newValue || "")}
-              onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
-              renderInput={(params) => (
-                <TextField {...params} label="Community" fullWidth size="small" />
-              )}
-              isOptionEqualToValue={(option, value) => option === value}
-            />
+           {/* Community */}
+          <Autocomplete
+            options={communityOptions.map((c) => c.label)}
+            value={community}
+            onChange={(_, newValue) => setCommunity(newValue || "")}
+            onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
+            renderInput={(params) => (
+              <TextField {...params} label="Community" fullWidth size="small" />
+            )}
+            isOptionEqualToValue={(option, value) => option === value}
+          />
 
             {/* Short ID */}
             <TextField
@@ -455,6 +450,7 @@ const handleCopyQRCode = async () => {
     )}
 
     {/* Success Modal */}
+      {/* Success modal */}
     {showSuccessModal && (
       <>
         <Box
@@ -516,3 +512,4 @@ const handleCopyQRCode = async () => {
   </>
 );
 }
+

@@ -19,7 +19,7 @@ if (!configured) {
 /** Small helpers for custom headers/footers on auth steps */
 function BrandHeader({ title }: { title: string }) {
   return (
-    <div style={{ textAlign: "center", marginBottom: 12 }}>
+    <div style={{ textAlign: "center", marginTop: 12, marginBottom: 12 }}>
       <img
         src="/ericksonlogo.png"
         alt="Erickson Senior Living"
@@ -71,13 +71,12 @@ export default function ClientProviders({ children }: { children: React.ReactNod
         /** Sign In card customizations */
         SignIn: {
           Header: () => <BrandHeader title="Sign into Content Hub" />,
-          Footer: () => (
-            <Subtle>
-              Trouble signing in? Use “Reset password” or Contact Support.
-            </Subtle>
-          ),
+          // Footer: () => (
+          //   <Subtle>
+          //     Trouble signing in? Use “Reset password” or Contact Support.
+          //   </Subtle>
+          // ),
         },
-        /** Sign Up card customizations (shown only if self sign-up is enabled) */
         SignUp: {
           Header: () => <BrandHeader title="Create your account" />,
           Footer: () => (
@@ -86,7 +85,6 @@ export default function ClientProviders({ children }: { children: React.ReactNod
             </Subtle>
           ),
         },
-        /** Password reset */
         ForgotPassword: {
           Header: () => <BrandHeader title="Reset your password" />,
           Footer: () => (
@@ -95,7 +93,6 @@ export default function ClientProviders({ children }: { children: React.ReactNod
             </Subtle>
           ),
         },
-        /** Email/code confirmation after sign-up */
         ConfirmSignUp: {
           Header: () => <BrandHeader title="Confirm your email" />,
         },
@@ -134,19 +131,16 @@ export default function ClientProviders({ children }: { children: React.ReactNod
             label: "Password",
             placeholder: "Min 8 chars, 1 upper, 1 number",
             isRequired: true,
-            // Note: enforce the real rules in backend.ts (Cognito policy). This text is just a hint.
+            // enforce the real rules in backend.ts (Cognito policy)
           },
           confirm_password: {
             label: "Confirm password",
             placeholder: "Re-enter password",
             isRequired: true,
           },
-          // If you require extra attributes in auth/resource.ts, add them here too:
-          // given_name: { label: "First name", required: true, order: 1 },
-          // family_name: { label: "Last name", required: true, order: 2 },
         },
       }}
-      // hideSignUp // <- uncomment if your pool is admin-create-only
+      hideSignUp // <- uncomment if your pool is admin-create-only
     >
       {({ user, signOut }) => (
         <>

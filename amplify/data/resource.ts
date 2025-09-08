@@ -9,14 +9,17 @@ const schema = a.schema({
     text: a.string().required(),
     category: a.string().required(),
     context: a.string(),
-    startDate: a.datetime(), 
+    access: a.string(),
+    startDate: a.datetime(),
     endDate: a.datetime(),
     owner: a.string(),
+    scanCount: a.integer(),
   })
     .identifier(['shortId']) // makes the shortId the UUID
     .authorization((allow) => [
-      allow.owner(), // this seperates user data and populates an owner field
+      allow.owner(), // this separates user data and populates an owner field
       allow.groups(["ADMIN"]).to(["create", "read", "update", "delete"]), // ADMIN can CRUD all data
+      allow.authenticated().to(['read']), // allow non-owners of qrcodes (aka Users) to read them
     ]),
 });
 // IMPORTANT: switch default auth mode to userPool

@@ -10,7 +10,7 @@ return (
 <Link href="#" className="footer-tagline">Back to Top</Link>
 </footer>
 
-<footer className="footer-bottom">&copy; 2025 Erickson QR CODE. All rights reserved.</footer>
+<footer className="footer-bottom">&copy; 2025 Erickson Senior Living Content Hub. All rights reserved.</footer>
 </>
 );
 };

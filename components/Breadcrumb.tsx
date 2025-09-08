@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 
 const breadcrumbMap: Record<string, string> = {
-  "": "Home",
+  "": "Dashboard",
+  generatenew: "Generate New",
   support: "Support", 
   admin: "Admin",
   account: "User",
@@ -15,7 +16,8 @@ const breadcrumbMap: Record<string, string> = {
   notfound: "Not Found",
   notstarted: "Not Started",
   error: "Error",
-  expired: "Expired"
+  expired: "Expired",
+  report: "Report"
 };
 
 export default function Breadcrumb() {
@@ -33,7 +35,7 @@ export default function Breadcrumb() {
 
   return (
     <nav className="breadcrumb">
-      <Link href="/">Home</Link>
+      <Link href="/">Dashboard</Link>
       {crumbs.map((crumb, i) => (
         <span key={i}>
           {" > "}

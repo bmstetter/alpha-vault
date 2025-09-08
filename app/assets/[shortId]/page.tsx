@@ -4,7 +4,7 @@ import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import { Box, Typography, Stack, Button, Chip } from "@mui/material";
+import { Box, Typography, Stack, Button, Chip, Snackbar, Alert } from "@mui/material";
 import QRCode from "qrcode";
 import Image from "next/image";
 
@@ -18,6 +18,11 @@ export default function AssetPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [qrDataUrl, setQrDataUrl] = React.useState<string | null>(null);
+  const [snack, setSnack] = React.useState<{
+    open: boolean;
+    message: string;
+    severity: "success" | "error" | "info";
+  }>({ open: false, message: "", severity: "info" });
 
   React.useEffect(() => {
     let cancelled = false;
@@ -92,13 +97,53 @@ export default function AssetPage() {
   }
 
   const validatorPath = `/validate/${record.shortId}`;
-
-  const copy = async (text: string) => {
+  const validatorUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}${validatorPath}`
+      : validatorPath;
+  
+  const handleCopyQRCode = async () => {
+    if (!qrDataUrl) {
+      setSnack({ open: true, message: "No QR code to copy.", severity: "info" });
+      return;
+    }
     try {
-      await navigator.clipboard.writeText(text);
-      alert("Copied!");
+      const res = await fetch(qrDataUrl);
+      const blob = await res.blob();
+      const ClipboardItemCtor = (window as any).ClipboardItem;
+      if (navigator.clipboard && ClipboardItemCtor) {
+        const item = new ClipboardItemCtor({ [blob.type]: blob });
+        await (navigator.clipboard as any).write([item]);
+        setSnack({ open: true, message: "QR code copied to clipboard.", severity: "success" });
+      } else {
+        await navigator.clipboard.writeText(validatorUrl);
+        setSnack({
+          open: true,
+          message: "Copied validated link (image copy unsupported).",
+          severity: "info",
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      setSnack({ open: true, message: "Failed to copy.", severity: "error" });
+    }
+  };
+
+  const handleDownloadClick = () => {
+    if (!qrDataUrl) {
+      setSnack({ open: true, message: "No QR code to download.", severity: "info" });
+      return;
+    }
+    try {
+      const a = document.createElement("a");
+      a.href = qrDataUrl;
+      a.download = `qr-${record.shortId}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setSnack({ open: true, message: "Download started.", severity: "success" });
     } catch {
-      alert("Copy failed.");
+      setSnack({ open: true, message: "Failed to start download.", severity: "error" });
     }
   };
 
@@ -123,6 +168,7 @@ export default function AssetPage() {
         </Stack>
 
         <Box>
+          <Typography><strong>{record.access}</strong> </Typography>
           <Typography><strong>ID:</strong> {record.shortId}</Typography>
           <Typography sx={{ wordBreak: "break-word" }}>
             <strong>Destination URL:</strong> {record.text}
@@ -172,9 +218,37 @@ export default function AssetPage() {
             <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
               Scan to Open (Validated)
             </Typography>
-          </Box>
-
-        </Stack>
+            </Box>
+          </Stack>
+          <Stack
+            spacing={1}
+            sx={{
+              // full width on phones; match QR box width on sm+ screens
+              width: { xs: "100%", sm: 224 },   // 192 QR + 32 padding
+              alignSelf: { xs: "stretch", sm: "flex-start" },
+            }}
+                >
+        <Button variant="outlined" onClick={handleCopyQRCode} fullWidth>
+          Copy QR Code
+        </Button>
+        <Button variant="outlined" onClick={handleDownloadClick} fullWidth>
+          Download QR Code
+        </Button>
+          </Stack>
+            <Snackbar
+          open={snack.open}
+          autoHideDuration={3000}
+          onClose={() => setSnack((s) => ({ ...s, open: false }))}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        >
+          <Alert
+            onClose={() => setSnack((s) => ({ ...s, open: false }))}
+            severity={snack.severity}
+            sx={{ width: "100%" }}
+          >
+            {snack.message}
+          </Alert>
+        </Snackbar>
       </Stack>
     </main>
   );
