@@ -2,14 +2,20 @@ import { defineBackend } from '@aws-amplify/backend';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { storage } from './storage/resource';
+import { createQrCodeFunction } from './data/create-qr-code/resource';
 // import { Policy, PolicyStatement } from "aws-cdk-lib/aws-iam";
 // import { CfnApp } from "aws-cdk-lib/aws-pinpoint";
 // import { Stack } from "aws-cdk-lib/core";
 
+
 const backend = defineBackend({
   auth,
   data,
-  storage
+  storage,
+  createQrCodeFunction,
+ 
+
+
 });
 
 // const analyticsStack = backend.createStack("analytics-stack");

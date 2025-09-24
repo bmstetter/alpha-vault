@@ -19,7 +19,8 @@ import DescriptionIcon from "@mui/icons-material/Description";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
 import Image from "next/image";
 
-
+import { GraphQLResult } from 'aws-amplify/api'
+import { create } from "domain";
 
 // Amplify.configure(outputs);
 
@@ -57,7 +58,7 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
 
   // success modal state
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [createdShort, setCreatedShort] = useState<string | null>(null);
+  const [createdShort, setCreatedShort] = useState<string> ("");
 
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [expirationDate, setExpirationDate] = useState<Date | null>(null);
@@ -99,7 +100,7 @@ const allFieldsValid = React.useMemo(() => {
     expirationDate > new Date()
   );
 
-    const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(shortId);
+    const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(createdShort);
 
   return Boolean(
     url.trim() &&
@@ -110,7 +111,7 @@ const allFieldsValid = React.useMemo(() => {
     community.trim() &&
     category !== ""
   );
-}, [url, startDate, expirationDate, shortId, community, category, access, useStartDate, useExpirationDate]);
+}, [url, startDate, expirationDate, createdShort, community, category, access, useStartDate, useExpirationDate]);
 
 
 
@@ -122,23 +123,23 @@ const allFieldsValid = React.useMemo(() => {
     const client = generateClient<Schema>();
 
     // Check for duplicate shortId
-    const existing = await client.models.QRCode.get({ shortId });
-    if (existing.data) {
-      setMessageText("Short ID already exists. Please edit the Short ID or generate a new one.");
-      setShowMessageBox(true);
-      return;
-    }
+    // const existing = await client.models.QRCode.get({ shortId });
+    // if (existing.data) {
+    //   setMessageText("Short ID already exists. Please edit the Short ID or generate a new one.");
+    //   setShowMessageBox(true);
+    //   return;
+    // }
 
-    
+  
 const payload: {
-  shortId: string;
+  createdShort: string;
   text: string;
   category: Category;
   context: string;
   startDate?: string;
   endDate?: string;
 } = {
-  shortId,
+  createdShort,
   text: url.trim(),
   category: category as Category,
   context: community.trim(),
@@ -154,36 +155,112 @@ if (useExpirationDate && expirationDate instanceof Date && !isNaN(expirationDate
 
   
 
-    const res = await client.models.QRCode.create(payload);
-    if (res.errors?.length) {
-      setMessageText(res.errors.map((e) => e.message ?? "Unknown error").join("\n"));
-      setShowMessageBox(true);
-      return;
+//     const res = await client.queries.createQrCode({
+//   text: url.trim(),
+//   category: category as string,
+//   context: community.trim(),
+//   access,
+//   startDate: useStartDate && startDate ? startDate.toISOString() : undefined,
+//   endDate: useExpirationDate && expirationDate ? expirationDate.toISOString() : undefined,
+//   shortId: createdShort,
+// });
+
+
+const res = await client.graphql({
+  query: `
+    mutation CreateQrCode(
+      $text: String!
+      $category: String!
+      $context: String
+      $access: String
+      $startDate: AWSDateTime
+      $endDate: AWSDateTime
+      $shortId: String
+    ) {
+      createQrCode(
+        text: $text
+        category: $category
+        context: $context
+        access: $access
+        startDate: $startDate
+        endDate: $endDate
+        shortId: $shortId
+      ) {
+        shortId
+        text
+        category
+        context
+        access
+        startDate
+        endDate
+        owner
+        scanCount
+        createdAt
+        updatedAt
+      }
     }
+  `,
+  variables: {
+    text: url.trim(),
+    category: category as string,
+    context: community.trim(),
+    access,
+    startDate: useStartDate && startDate ? startDate.toISOString() : undefined,
+    endDate: useExpirationDate && expirationDate ? expirationDate.toISOString() : undefined,
+    shortId: createdShort
+  },
+});
+
+
+if ('data' in res && res.data?.createQrCode) {
+  const created = res.data.createQrCode;
+
+
+setCreatedShort(created.$shortId);
+
 
     // Generate QR code after saving
-    const validateUrl = `${window.location.origin}/validate/${shortId}`;
+    const validateUrl = `${window.location.origin}/validate/${created.shortId}`;
     const dataUrl = await QRCode.toDataURL(validateUrl, {
       errorCorrectionLevel: "H",
       width: 128,
       margin: 2,
       color: { dark: "#000000", light: "#ffffff" },
     });
+  
     setQrDataUrl(dataUrl);
-
+  }
     onQRCodeCreated?.();
 
     
-    setCreatedShort(shortId);
+    setCreatedShort(createdShort);
     setShowSuccessModal(true);
   } catch (error: any) {
     console.error(error);
     setMessageText(error?.message || "Error occurred while saving QR Code.");
     setShowMessageBox(true);
   }
+}
+
+const handleGenerateShortId = async () => {
+  try {
+    const response = await fetch('/data/'); 
+    const data = await response.json();
+    if (data.shortId) {
+      setShortId(data.shortId);
+      setCreatedShort(data.shortId);
+    } else {
+      throw new Error("No shortId returned");
+    }
+  } catch (error) {
+    console.error("Failed to generate short ID:", error);
+    setMessageText("Failed to generate short ID.");
+    setShowMessageBox(true);
+  }
 };
 
 
+  
 const handleCopyQRCode = async () => {
   try {
     if (!qrDataUrl) {
@@ -217,7 +294,7 @@ const handleCopyQRCode = async () => {
     }
     const link = document.createElement("a");
     link.href = qrDataUrl;
-    link.download = `${shortId || "qr-code"}.png`;
+    link.download = `${createdShort || "qr-code"}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -341,7 +418,7 @@ const handleCopyQRCode = async () => {
             {/* Short ID */}
             <TextField
               label="Short ID"
-              value={shortId}
+              value={createdShort}
               onChange={(e) => setShortId(e.target.value)}
               fullWidth
               size="small"
@@ -371,6 +448,7 @@ const handleCopyQRCode = async () => {
               p: 2,
               borderRadius: 1,
               textAlign: "center",
+            
             }}
           >
             <Typography>Target URL</Typography>
@@ -455,6 +533,7 @@ const handleCopyQRCode = async () => {
             zIndex: 1400,
           }}
         />
+        <Typography>QR Code created with ID: {createdShort}</Typography>
         <Box
           sx={{
             position: "fixed",
