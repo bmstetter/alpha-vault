@@ -1,18 +1,21 @@
-import { a, ClientSchema, defineData, defineFunction } from "@aws-amplify/backend";
+import { a, ClientSchema, defineData } from "@aws-amplify/backend";
+// Import the function resource
+import { createQrCodeFunction } from "../functions/create-qr-code/resource";
 
 
 export type Schema = ClientSchema<typeof schema>;
 
-const createQrCodeFunction = defineFunction({
-  entry: './create-qr-code/handler.ts',
-  environment: {
-    QR_TABLE: 'QRCode',
-  },
-});
+// Moved this to the resource file for the function
+// const createQrCodeFunction = defineFunction({
+//   entry: './create-qr-code/handler.ts',
+//   environment: {
+//     QR_TABLE: 'QRCode',
+//   },
+// });
 
 const schema = a.schema({
   QRCode: a.model({
-    shortId: a.string(),
+    shortId: a.string().required(), // backend generated
     text: a.string().required(),
     category: a.string().required(),
     context: a.string(),
@@ -28,8 +31,8 @@ const schema = a.schema({
       allow.groups(["ADMIN"]).to(["create", "read", "update", "delete"]), // ADMIN can CRUD all data
       allow.authenticated().to(['read']), // allow non-owners of qrcodes (aka Users) to read them
     ]),
-    
-createQrCode: a
+
+  createQrCode: a
     .mutation()
     .arguments({
       text: a.string().required(),
@@ -40,7 +43,8 @@ createQrCode: a
       endDate: a.datetime(),
     })
     .returns(a.ref("QRCode"))
-    .authorization((allow) => [allow.authenticated()])
+    // Restrict access to ADMIN group only
+    .authorization((allow) => [allow.groups(["ADMIN"])])
     .handler(a.handler.function(createQrCodeFunction)),
 
 });
