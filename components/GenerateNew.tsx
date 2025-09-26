@@ -121,7 +121,7 @@ type Category = "url" | "form" | "document/video";
       if (created?.shortId) {
         setCreatedShort(created.shortId);
         const validateUrl = `${window.location.origin}/validate/${created.shortId}`;
-        const dataUrl = QRCode.toDataURL(validateUrl, {
+        const dataUrl = await QRCode.toDataURL(validateUrl, {
             errorCorrectionLevel: "H",
             width: 128,
             margin: 2,
@@ -176,7 +176,7 @@ type Category = "url" | "form" | "document/video";
       }
       const link = document.createElement("a");
       link.href = qrDataUrl;
-      link.download = `${createdShort || "qr-code"}.png`;
+      link.download = `${createdShort?.trim() || "qr-code"}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -330,7 +330,7 @@ type Category = "url" | "form" | "document/video";
             </Typography>
 
             <Box mt={2}>
-              <Image src={qrDataUrl} alt="QR Code" width={128} height={128} />
+              <img src={qrDataUrl} alt="QR Code" width={128} height={128} />
             </Box>
 
             <Stack spacing={1} mt={2}>
