@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import QRCode from "qrcode";
-import { generateClient } from "aws-amplify/data";
-import type { Schema } from "@/amplify/data/resource";
+import getAmplifyClient from "@/lib/amplify-clients";
 import {
   Button, Box, Typography,
   Stack, TextField, Autocomplete,
@@ -13,21 +12,10 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useRouter } from "next/navigation";
-import outputs from "@/amplify_outputs.json";
 import LinkIcon from "@mui/icons-material/Link";
 import DescriptionIcon from "@mui/icons-material/Description";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
 import Image from "next/image";
-
-import { GraphQLResult } from 'aws-amplify/api'
-import { create } from "domain";
-
-// Amplify.configure(outputs);
-
-const generateShortId = () => {
-  const randomString = () => Math.random().toString(36).substring(2, 8);
-  return `${randomString()}-${randomString()}`;
-};
 
 const communityOptions = [
   { label: "ACH" }, { label: "APL" }, { label: "APR" }, { label: "BBV" },
@@ -58,19 +46,18 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
 
   // success modal state
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [createdShort, setCreatedShort] = useState<string> ("");
+  const [createdShort, setCreatedShort] = useState<string>("");
 
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [expirationDate, setExpirationDate] = useState<Date | null>(null);
-  const [shortId, setShortId] = useState<string>(generateShortId());
   const [community, setCommunity] = useState<string>("");
   
 
   
 
 
-const [useStartDate, setUseStartDate] = useState(false);
-const [useExpirationDate, setUseExpirationDate] = useState(false);
+  const [useStartDate, setUseStartDate] = useState(false);
+  const [useExpirationDate, setUseExpirationDate] = useState(false);
 
 const [category, setCategory] = useState<Category | "">("");
 
@@ -78,235 +65,130 @@ const [category, setCategory] = useState<Category | "">("");
 type Category = "url" | "form" | "document/video";
 
 
-const handleCategoryChange = (
+  const handleCategoryChange = (
   event: React.MouseEvent<HTMLElement>,
   newCategory: Category | null
-) => {
-  if (newCategory !== null) {
-    setCategory(newCategory);
-  }
-};
+  ) => {
+    if (newCategory !== null) {
+      setCategory(newCategory);
+    }
+  };
   // NEW: Access with default "Private"
   const [access, setAccess] = useState<Access>("Private");
 
-  
+
   const validUrl = (s: string) => { try { new URL(s.trim()); return true; } catch { return false; }};
 
-const allFieldsValid = React.useMemo(() => {
-  const hasStartDate = !useStartDate || (startDate instanceof Date && !isNaN(startDate.getTime()));
-  const hasExpirationDate = !useExpirationDate || (
-    expirationDate instanceof Date &&
-    (!useStartDate || !startDate || expirationDate > startDate) &&
-    expirationDate > new Date()
-  );
+  const allFieldsValid = React.useMemo(() => {
+    const hasStartDate = !useStartDate || (startDate instanceof Date && !isNaN(startDate.getTime()));
+    const hasExpirationDate = !useExpirationDate || (
+      expirationDate instanceof Date &&
+      (!useStartDate || !startDate || expirationDate > startDate) &&
+      expirationDate > new Date()
+    );
 
-    const shortOk = /^[a-z0-9]{6}-[a-z0-9]{6}$/i.test(createdShort);
-
-  return Boolean(
-    url.trim() &&
-    validUrl(url) &&
-    hasStartDate &&
-    hasExpirationDate &&
-    shortOk &&
-    community.trim() &&
-    category !== ""
-  );
-}, [url, startDate, expirationDate, createdShort, community, category, access, useStartDate, useExpirationDate]);
-
-
+    return Boolean(
+      url.trim() &&
+      validUrl(url) &&
+      hasStartDate &&
+      hasExpirationDate &&
+      community.trim() &&
+      category !== ""
+    );
+  }, [url, startDate, expirationDate, community, category, useStartDate, useExpirationDate]);
 
   const router = useRouter();
 
-  
   const handleComplete = async () => {
-  try {
-    const client = generateClient<Schema>();
+    try {
+      const client = getAmplifyClient();
 
-    // Check for duplicate shortId
-    // const existing = await client.models.QRCode.get({ shortId });
-    // if (existing.data) {
-    //   setMessageText("Short ID already exists. Please edit the Short ID or generate a new one.");
-    //   setShowMessageBox(true);
-    //   return;
-    // }
+      const { data, errors } = await (client as any).mutations.createQrCode({
+        text: url.trim(),
+        category: category as Category,
+        context: community.trim() || undefined,
+        access,
+        startDate: useStartDate && startDate ? startDate.toISOString() : undefined,
+        endDate: useExpirationDate && expirationDate ? expirationDate.toISOString() : undefined,
+      });
 
-  
-const payload: {
-  createdShort: string;
-  text: string;
-  category: Category;
-  context: string;
-  startDate?: string;
-  endDate?: string;
-} = {
-  createdShort,
-  text: url.trim(),
-  category: category as Category,
-  context: community.trim(),
-     // save Access
-};
-
-if (useStartDate && startDate instanceof Date && !isNaN(startDate.getTime())) {
-  payload.startDate = startDate.toISOString();
-}
-if (useExpirationDate && expirationDate instanceof Date && !isNaN(expirationDate.getTime())) {
-  payload.endDate = expirationDate.toISOString();
-}
-
-  
-
-//     const res = await client.queries.createQrCode({
-//   text: url.trim(),
-//   category: category as string,
-//   context: community.trim(),
-//   access,
-//   startDate: useStartDate && startDate ? startDate.toISOString() : undefined,
-//   endDate: useExpirationDate && expirationDate ? expirationDate.toISOString() : undefined,
-//   shortId: createdShort,
-// });
-
-
-const res = await client.graphql({
-  query: `
-    mutation CreateQrCode(
-      $text: String!
-      $category: String!
-      $context: String
-      $access: String
-      $startDate: AWSDateTime
-      $endDate: AWSDateTime
-      $shortId: String
-    ) {
-      createQrCode(
-        text: $text
-        category: $category
-        context: $context
-        access: $access
-        startDate: $startDate
-        endDate: $endDate
-        shortId: $shortId
-      ) {
-        shortId
-        text
-        category
-        context
-        access
-        startDate
-        endDate
-        owner
-        scanCount
-        createdAt
-        updatedAt
+      if (errors && errors.length) {
+        throw new Error(errors.map((e: any) => e.message || "Mutation error").join("; "));
       }
-    }
-  `,
-  variables: {
-    text: url.trim(),
-    category: category as string,
-    context: community.trim(),
-    access,
-    startDate: useStartDate && startDate ? startDate.toISOString() : undefined,
-    endDate: useExpirationDate && expirationDate ? expirationDate.toISOString() : undefined,
-    shortId: createdShort
-  },
-});
 
+      const created = data as { shortId?: string } | undefined;
 
-if ('data' in res && res.data?.createQrCode) {
-  const created = res.data.createQrCode;
+      if (created?.shortId) {
+        setCreatedShort(created.shortId);
+        const validateUrl = `${window.location.origin}/validate/${created.shortId}`;
+        const dataUrl = QRCode.toDataURL(validateUrl, {
+            errorCorrectionLevel: "H",
+            width: 128,
+            margin: 2,
+            color: {dark: "#000000", light: "#ffffff"},
+        });
+        setQrDataUrl(dataUrl);
+      } else {
+        throw new Error("Mutation succeeded but no shortId was returned");
+      }
 
-
-setCreatedShort(created.$shortId);
-
-
-    // Generate QR code after saving
-    const validateUrl = `${window.location.origin}/validate/${created.shortId}`;
-    const dataUrl = await QRCode.toDataURL(validateUrl, {
-      errorCorrectionLevel: "H",
-      width: 128,
-      margin: 2,
-      color: { dark: "#000000", light: "#ffffff" },
-    });
-  
-    setQrDataUrl(dataUrl);
-  }
-    onQRCodeCreated?.();
-
-    
-    setCreatedShort(createdShort);
-    setShowSuccessModal(true);
-  } catch (error: any) {
-    console.error(error);
-    setMessageText(error?.message || "Error occurred while saving QR Code.");
-    setShowMessageBox(true);
-  }
-}
-
-const handleGenerateShortId = async () => {
-  try {
-    const response = await fetch('/data/'); 
-    const data = await response.json();
-    if (data.shortId) {
-      setShortId(data.shortId);
-      setCreatedShort(data.shortId);
-    } else {
-      throw new Error("No shortId returned");
-    }
-  } catch (error) {
-    console.error("Failed to generate short ID:", error);
-    setMessageText("Failed to generate short ID.");
-    setShowMessageBox(true);
-  }
-};
-
-
-  
-const handleCopyQRCode = async () => {
-  try {
-    if (!qrDataUrl) {
-      setMessageText("No QR Code available to copy.");
+      onQRCodeCreated?.();
+      setShowSuccessModal(true);
+    } catch (error: any) {
+      console.error(error);
+      setMessageText(error?.message || "Error occurred while saving QR Code.");
       setShowMessageBox(true);
-      return;
-    }               
+    }
+  };
+
+
   
-   const response = await fetch(qrDataUrl);
-    const blob = await response.blob();
+  const handleCopyQRCode = async () => {
+    try {
+      if (!qrDataUrl) {
+        setMessageText("No QR Code available to copy.");
+        setShowMessageBox(true);
+        return;
+      }
+  
+      const response = await fetch(qrDataUrl);
+      const blob = await response.blob();
 
     await navigator.clipboard.write([
-      new ClipboardItem({ [blob.type]: blob }),
-    ]);
+        new ClipboardItem({ [blob.type]: blob }),
+      ]);
 
-    setMessageText("QR Code image copied to clipboard.");
-    setShowMessageBox(true);
-  } catch (error) {
-    console.error(error);
-    setMessageText("Failed to copy QR Code image.");
-    setShowMessageBox(true);
-  }
-};
+      setMessageText("QR Code image copied to clipboard.");
+      setShowMessageBox(true);
+    } catch (error) {
+      console.error(error);
+      setMessageText("Failed to copy QR Code image.");
+      setShowMessageBox(true);
+    }
+  };
 
   const handleDownloadClick = () => {
-  try {
-    if(!qrDataUrl){
-      setMessageText("No QR Code available to download.");
+    try {
+      if(!qrDataUrl){
+        setMessageText("No QR Code available to download.");
+        setShowMessageBox(true);
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = qrDataUrl;
+      link.download = `${createdShort || "qr-code"}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setMessageText("QR code downloaded successfully.");
       setShowMessageBox(true);
-      return;
+
+    } catch{
+      setMessageText("Failed to download QR code.")
+      setShowMessageBox(true);
+
     }
-    const link = document.createElement("a");
-    link.href = qrDataUrl;
-    link.download = `${createdShort || "qr-code"}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setMessageText("QR code downloaded successfully.");
-    setShowMessageBox(true);
-
-  } catch{
-    setMessageText("Failed to download QR code.")
-    setShowMessageBox(true);
-
   }
-}
 
   return (
   <>
@@ -318,30 +200,30 @@ const handleCopyQRCode = async () => {
   
 
 
-<Stack spacing={2} alignItems="center" sx = {{mb: 4}}>
-  <Typography variant="h6">Select Category</Typography>
+      <Stack spacing={2} alignItems="center" sx = {{mb: 4}}>
+        <Typography variant="h6">Select Category</Typography>
  
-  <ToggleButtonGroup
-    value={category}
-    exclusive
-    onChange={handleCategoryChange}
-    aria-label="Category selection"
+        <ToggleButtonGroup
+          value={category}
+          exclusive
+          onChange={handleCategoryChange}
+          aria-label="Category selection"
     
-  >
-    <ToggleButton value="url" aria-label="URL">
-      <LinkIcon />
-      <Typography variant="body2" ml={1}>URL</Typography>
-    </ToggleButton>
-    <ToggleButton value="form" aria-label="Form">
-      <DescriptionIcon />
-      <Typography variant="body2" ml={1}>Form</Typography>
-    </ToggleButton>
-    <ToggleButton value="document/video" aria-label="Document or Video">
-      <VideoLibraryIcon />
-      <Typography variant="body2" ml={1}>Document/Video</Typography>
-    </ToggleButton>
-  </ToggleButtonGroup>
-</Stack>
+        >
+          <ToggleButton value="url" aria-label="URL">
+            <LinkIcon />
+            <Typography variant="body2" ml={1}>URL</Typography>
+          </ToggleButton>
+          <ToggleButton value="form" aria-label="Form">
+            <DescriptionIcon />
+            <Typography variant="body2" ml={1}>Form</Typography>
+          </ToggleButton>
+          <ToggleButton value="document/video" aria-label="Document or Video">
+            <VideoLibraryIcon />
+            <Typography variant="body2" ml={1}>Document/Video</Typography>
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </Stack>
 
 
 
@@ -351,81 +233,69 @@ const handleCopyQRCode = async () => {
           <Stack spacing={2}>
             {/* Paste URL */}
             <FormControl fullWidth size="small" variant="outlined">       
-<InputLabel htmlFor="url-input">
-  {category === "form"
-    ? "Paste Form Link"
-    : category === "document/video"
-    ? "Paste Document or Video Link"
-    : "Paste URL"}
-  </InputLabel>
+              <InputLabel htmlFor="url-input">
+                {category === "form"
+                  ? "Paste Form Link"
+                  : category === "document/video"
+                  ? "Paste Document or Video Link"
+                  : "Paste URL"}
+              </InputLabel>
               
-<OutlinedInput
-  id="url-input"
-  label={
-    category === "form"
-      ? "Paste Form"
-      : category === "document/video"
-      ? "Paste Document or Video Link"
-      : "Paste URL"
-  }
-  value={url}
-  onChange={(e) => setUrl(e.target.value)}
-/>
+              <OutlinedInput
+                id="url-input"
+                label={
+                  category === "form"
+                    ? "Paste Form"
+                    : category === "document/video"
+                    ? "Paste Document or Video Link"
+                    : "Paste URL"
+                }
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+              />
 
             </FormControl>
-<LocalizationProvider dateAdapter={AdapterDateFns}>
-<FormControlLabel
-  control={<Checkbox checked={useStartDate} onChange={(e) => setUseStartDate(e.target.checked)} />}
-  label="Use Start Date"
-/>
-{useStartDate && (
-  <DatePicker
-    label="Start Date"
-    value={startDate}
-    onChange={(date) => setStartDate(date)}
-    slotProps={{ textField: { size: "small" } }}
-    disablePast
-  />
-)}
-<FormControlLabel
-  control={<Checkbox checked={useExpirationDate} onChange={(e) => setUseExpirationDate(e.target.checked)} />}
-  label="Use Expiration Date"
-/>
-{useExpirationDate && (
-  <DatePicker
-    label="Expiration Date"
-    value={expirationDate}
-    onChange={(date) => setExpirationDate(date)}
-    slotProps={{ textField: { size: "small" } }}
-    minDate={useStartDate ? startDate || undefined : undefined}
-  />
-)}
-</LocalizationProvider>
+            <LocalizationProvider dateAdapter={AdapterDateFns}>
+              <FormControlLabel
+                control={<Checkbox checked={useStartDate} onChange={(e) => setUseStartDate(e.target.checked)} />}
+                label="Use Start Date"
+              />
+              {useStartDate && (
+                <DatePicker
+                  label="Start Date"
+                  value={startDate}
+                  onChange={(date) => setStartDate(date)}
+                  slotProps={{ textField: { size: "small" } }}
+                  disablePast
+                />
+              )}
+              <FormControlLabel
+                control={<Checkbox checked={useExpirationDate} onChange={(e) => setUseExpirationDate(e.target.checked)} />}
+                label="Use Expiration Date"
+              />
+              {useExpirationDate && (
+                <DatePicker
+                  label="Expiration Date"
+                  value={expirationDate}
+                  onChange={(date) => setExpirationDate(date)}
+                  slotProps={{ textField: { size: "small" } }}
+                  minDate={useStartDate ? startDate || undefined : undefined}
+                />
+              )}
+            </LocalizationProvider>
 
 
-           {/* Community */}
-          <Autocomplete
-            options={communityOptions.map((c) => c.label)}
-            value={community}
-            onChange={(_, newValue) => setCommunity(newValue || "")}
-            onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
-            renderInput={(params) => (
-              <TextField {...params} label="Community" fullWidth size="small" />
-            )}
-            isOptionEqualToValue={(option, value) => option === value}
-          />
-
-            {/* Short ID */}
-            <TextField
-              label="Short ID"
-              value={createdShort}
-              onChange={(e) => setShortId(e.target.value)}
-              fullWidth
-              size="small"
-              helperText="Format: abc123-def456"
+            {/* Community */}
+            <Autocomplete
+              options={communityOptions.map((c) => c.label)}
+              value={community}
+              onChange={(_, newValue) => setCommunity(newValue || "")}
+              onInputChange={(_, newInputValue) => setCommunity(newInputValue)}
+              renderInput={(params) => (
+                <TextField {...params} label="Community" fullWidth size="small" />
+              )}
+              isOptionEqualToValue={(option, value) => option === value}
             />
-
-           
 
             {/* Save Button */}
             <Button

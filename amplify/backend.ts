@@ -2,7 +2,7 @@ import { defineBackend } from '@aws-amplify/backend';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { storage } from './storage/resource';
-import { createQrCodeFunction } from './data/create-qr-code/resource';
+import { createQrCodeFunction } from './functions/create-qr-code/resource';
 // import { Policy, PolicyStatement } from "aws-cdk-lib/aws-iam";
 // import { CfnApp } from "aws-cdk-lib/aws-pinpoint";
 // import { Stack } from "aws-cdk-lib/core";
@@ -62,3 +62,17 @@ const { cfnUserPool} = backend.auth.resources.cfnResources;
 //     }
 //   },
 // });
+
+// Pass the QRCode table name to the createQrCodeFunction environment
+if (backend.data?.resources?.tables?.QRCode?.tableName) {
+  backend.createQrCodeFunction.addEnvironment(
+    'QR_CODE_TABLE_NAME',
+    backend.data.resources.tables.QRCode.tableName
+  );
+  // Grant the Lambda function write access (includes dynamodb:PutItem) to the QRCode table
+  backend.data.resources.tables.QRCode.grantWriteData(
+    backend.createQrCodeFunction.resources.lambda
+  );
+} else {
+  console.error('createQrCodeFunction: QRCode table name not found');
+}
