@@ -8,6 +8,7 @@ import "@aws-amplify/ui-react/styles.css";
 import TopNavBar from "@/components/TopNavBar";
 import StagingBar from "@/components/StagingBar";
 import { fetchAuthSession } from "aws-amplify/auth";
+import { usePathname } from "next/navigation";
 
 // Configure Amplify exactly once on the client
 let configured = false;
@@ -42,9 +43,13 @@ function Subtle({ children }: { children: React.ReactNode }) {
 
 export default function ClientProviders({ children }: { children: React.ReactNode }) {
   const [isAdmin, setIsAdmin] = React.useState(false);
+  const pathName = usePathname();
+
+  const isPublic = pathName?.startsWith("/validate/") || false;
 
   // Detect admin group membership once after auth
   React.useEffect(() => {
+    if(isPublic) return;
     let alive = true;
     (async () => {
       try {
@@ -59,7 +64,12 @@ export default function ClientProviders({ children }: { children: React.ReactNod
     return () => {
       alive = false;
     };
-  }, []);
+  }, [isPublic]);
+  
+  if(isPublic){
+    return <>{children}</>;
+
+  }
 
   return (
     <Authenticator

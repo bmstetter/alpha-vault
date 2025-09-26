@@ -28,8 +28,9 @@ const schema = a.schema({
     .identifier(['shortId']) // makes the shortId the UUID
     .authorization((allow) => [
       allow.owner(), // this separates user data and populates an owner field
-      allow.groups(["ADMIN"]).to(["create", "read", "update", "delete"]), // ADMIN can CRUD all data
+      allow.groups(["ADMIN", ]).to(["create", "read", "update", "delete"]), // ADMIN can CRUD all data
       allow.authenticated().to(['read']), // allow non-owners of qrcodes (aka Users) to read them
+      allow.publicApiKey().to(["read"]),
     ]),
 
   createQrCode: a
@@ -56,6 +57,9 @@ export const data = defineData({
   schema,
   authorizationModes: {
     defaultAuthorizationMode: "userPool",
-
+apiKeyAuthorizationMode: {
+  expiresInDays: 30,
+  description: "Public read access for QR code validation",
+},
   },
 });

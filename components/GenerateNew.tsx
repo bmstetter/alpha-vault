@@ -403,7 +403,7 @@ type Category = "url" | "form" | "document/video";
             zIndex: 1400,
           }}
         />
-        <Typography>QR Code created with ID: {createdShort}</Typography>
+        {/* <Typography>QR Code created with ID: {createdShort}</Typography> */}
         <Box
           sx={{
             position: "fixed",
