@@ -1,23 +1,31 @@
-import React from "react";
-
-export default function PrintLayout({ children } : {children: React.ReactNode}) {
-    return(
-        <html lang="en">
-        <head>
-            <title>Print Page</title>
-            <style>{`
-             @media print{
-            body {
+export default function PrintLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <title>Print Page</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <style>{`
+          body {
             margin: 0;
-            padding: 0;
-            font-family: sans-seriff
-                }
-             }
-         `}</style>
-        </head>
-<body>
-    {children}
-</body>
-        </html>
-    );
+            padding: 32px;
+            font-family: Arial, sans-serif;
+            background-color: #fff;
+          }
+
+          @media print {
+            body {
+              padding: 0;
+            }
+
+            .no-print {
+              display: none;
+            }
+          }
+        `}</style>
+      </head>
+      <body>
+        {children}
+      </body>
+    </html>
+  );
 }

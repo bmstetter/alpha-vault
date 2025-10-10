@@ -6,7 +6,7 @@ import { defineAuth } from "@aws-amplify/backend";
  */
 export const auth = defineAuth({
   loginWith: {email: true},
-  groups: ["ADMIN", "USER"],
+  groups: ["ADMIN", "USER", "CREATOR"],
   multifactor: {  
     mode: "OPTIONAL",
     totp: true 

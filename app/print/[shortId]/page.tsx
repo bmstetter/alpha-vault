@@ -72,9 +72,24 @@ return(
 <Typography variant = "body1" sx ={{ mt: 2, mb : 4 }}>
     Scan with your phone to validate!
 </Typography>
-<Typography variant = "caption" display="block" sx = {{ mt: 4}}>
-    www.ericksonseniorliving.com
+<Typography variant = "body1" display="block" sx = {{ mt: 4}}>
+    <strong>URL: </strong> {record.text}
 </Typography>
+
+<Box sx={{ mt: 4 }}>
+  {record.startDate && (
+    <Typography variant="body1">
+      <strong>Start Date:</strong> {new Date(record.startDate).toLocaleString()}
+    </Typography>
+  )}
+
+  {record.endDate && (
+    <Typography variant="body1" sx={{ mt: 1 }}>
+      <strong>End Date:</strong> {new Date(record.endDate).toLocaleString()}
+    </Typography>
+  )}
+</Box>
+
     </main>
 );
 }
