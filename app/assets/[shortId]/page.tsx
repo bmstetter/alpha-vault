@@ -234,6 +234,13 @@ export default function AssetPage() {
         <Button variant="outlined" onClick={handleDownloadClick} fullWidth>
           Download QR Code
         </Button>
+        <Button
+        variant= "outlined" onClick = {() => window.open(`/print/${record.shortId}`, 
+          "_blank")}
+          fullWidth
+          >
+            Open Printable Page
+          </Button>
           </Stack>
             <Snackbar
           open={snack.open}
