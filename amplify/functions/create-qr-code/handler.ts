@@ -23,6 +23,7 @@ export const handler: Schema['createQrCode']['functionHandler'] = async (event) 
     access,
     startDate,
     endDate,
+    useCase,
   } = event.arguments;
 
   const owner = (event.identity as any)?.username ?? "unknown";
@@ -45,6 +46,7 @@ export const handler: Schema['createQrCode']['functionHandler'] = async (event) 
       scanCount: 0,
       createdAt: now,
       updatedAt: now,
+      useCase,
     };
 
     try {

@@ -23,12 +23,13 @@ const schema = a.schema({
     startDate: a.datetime(),
     endDate: a.datetime(),
     owner: a.string(),
+    useCase: a.string(),
     scanCount: a.integer(),
   })
     .identifier(['shortId']) // makes the shortId the UUID
     .authorization((allow) => [
       allow.owner(), // this separates user data and populates an owner field
-      allow.groups(["ADMIN", ]).to(["read", "delete", "update"]), // ADMIN can CRUD all data
+      allow.groups(["ADMIN", ]).to(["create", "read", "delete", "update"]), // ADMIN can CRUD all data
       allow.groups(["CREATOR",]).to(["create","read","update",]),
       allow.authenticated().to(['read']), // allow non-owners of qrcodes (aka Users) to read them
       allow.publicApiKey().to(["read"]),
@@ -43,10 +44,11 @@ const schema = a.schema({
       access: a.string(),
       startDate: a.datetime(),
       endDate: a.datetime(),
+      useCase: a.string(),
     })
     .returns(a.ref("QRCode"))
     // Restrict access to ADMIN group only
-    .authorization((allow) => [allow.groups(["CREATOR"])])
+    .authorization((allow) => [allow.groups(["CREATOR", "ADMIN"])])
     .handler(a.handler.function(createQrCodeFunction)),
 
 });

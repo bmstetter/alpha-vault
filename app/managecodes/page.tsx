@@ -143,6 +143,7 @@ export default function ManageCodesPage() {
   }, [tbMinWidth]);
 
   return (
+    
     <Box sx={{ width: "100%", px: { xs: 1, sm: 2, md: 3 }, py: 2 }}>
       <Stack spacing={2}>
         {/* Title + New */}

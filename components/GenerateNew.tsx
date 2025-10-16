@@ -60,6 +60,7 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
   const [useExpirationDate, setUseExpirationDate] = useState(false);
 
 const [category, setCategory] = useState<Category | "">("");
+const [useCase, setUseCase] = useState<String>("");
 
 
 type Category = "url" | "form" | "document/video";
@@ -110,6 +111,7 @@ type Category = "url" | "form" | "document/video";
         access,
         startDate: useStartDate && startDate ? startDate.toISOString() : undefined,
         endDate: useExpirationDate && expirationDate ? expirationDate.toISOString() : undefined,
+        useCase: useCase.trim() || undefined,
       });
 
       if (errors && errors.length) {
@@ -283,6 +285,17 @@ type Category = "url" | "form" | "document/video";
                 />
               )}
             </LocalizationProvider>
+
+            
+<TextField
+  label="Use Case"
+  value={useCase}
+  onChange={(e) => setUseCase(e.target.value)}
+  fullWidth
+  multiline
+  rows={3}
+/>
+
 
 
             {/* Community */}

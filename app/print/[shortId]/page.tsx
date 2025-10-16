@@ -7,15 +7,19 @@ import type { Schema } from "@/amplify/data/resource";
 import { Box, Typography, Stack, Button, Chip, Snackbar, Alert } from "@mui/material";
 import QRCode from "qrcode";
 import { AuthenticationMode } from "aws-cdk-lib/aws-eks";
+import { Amplify } from "aws-amplify";
+import outputs from "@/amplify_outputs.json";
 
-const client = generateClient<Schema>();
+Amplify.configure(outputs); //May need to add this for now to test since adding seperate layout files
 
 export default function PrintPage() {
     const { shortId } = useParams() as { shortId : string };
     const [ record, setRecord ] = React.useState<Schema["QRCode"]["type"] | null>(null);
     const [ qrDataUrl, setQrDataUrl] = React.useState<string | null>(null);
+const client = generateClient<Schema>();
 
 React.useEffect(() => {
+  
     (async () => {
         const res = await client.models.QRCode.get({ shortId } , { authMode: "userPool"});
         setRecord(res.data ?? null);
@@ -50,6 +54,16 @@ return(
     >
        <Box sx = {{  mb: 4}}>
         <img src="/ericksonlogo.png" alt="Logo"/>
+        </Box>
+
+        <Box sx = {{ mb: 3}}>
+          
+{record.useCase && (
+  <Typography variant="body1" sx={{ mt: 2 }}>
+    <strong>Use Case:</strong> {record.useCase}
+  </Typography>
+)}
+
         </Box>
         {/* <Box sx = {{ mb: 5}}>
             <h1>Erickson Senior Living</h1>
