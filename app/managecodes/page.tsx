@@ -29,14 +29,31 @@ const localDateLower = (raw: string | null | undefined) => {
 };
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
 const computeStatus = (item: QR) => {
+const now = Date.now();
   const startMs = Date.parse(String(item.startDate ?? ""));
   const endMs = Date.parse(String(item.endDate ?? ""));
-  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return "Invalid" as const;
-  const now = Date.now();
-  if (now < startMs) return "Scheduled" as const;
-  if (now > endMs) return (now - endMs > THIRTY_DAYS_MS) ? "Archived" as const : "Expired" as const;
-  return "Active" as const;
+
+  if((item.startDate && Number.isNaN(startMs!)) || (item.endDate && Number.isNaN(endMs!))){
+    return "Invalid" as const;
+  }
+
+ if (!startMs && !endMs) return "Undated" as const;
+
+ if(!startMs && endMs){
+  return now > endMs ? (now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired")
+    : "Active";
+ }
+ if(startMs && !endMs){
+  return now < startMs ? "Scheduled" : "Active";
+ }
+ if(startMs && endMs){
+  if (now < startMs) return "Scheduled";
+  if (now > endMs) return (now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired");
+  return "Active";
+ }
+  return "Invalid" as const;
 };
 
 export default function ManageCodesPage() {
@@ -101,12 +118,22 @@ export default function ManageCodesPage() {
         });
 
     if (statusFilter === "all") return searched;
-    if (statusFilter === "active") {
-      return searched.filter((i) => computeStatus(i) === "Active");
-    }
+    
+if (statusFilter === "active") {
+    return searched.filter((i) => {
+      const status = computeStatus(i);
+      return status === "Active" || status === "Undated"; 
+    });
+  }
+
     // "inactive": Scheduled, Expired, Archived, Invalid
-    return searched.filter((i) => computeStatus(i) !== "Active");
-  }, [allQrs, query, statusFilter]);
+    
+return searched.filter((i) => {
+    const status = computeStatus(i);
+    return status !== "Active" && status !== "Undated";
+  });
+}, [allQrs, query, statusFilter]);
+
 
   const handleExpire = async (shortId: string, newEndIso?: string) => {
     try {
@@ -141,6 +168,13 @@ export default function ManageCodesPage() {
       window.removeEventListener("resize", measure);
     };
   }, [tbMinWidth]);
+
+  
+const enriched = filtered.map((qr) => ({
+  ...qr,
+  status: computeStatus(qr),
+}));
+
 
   return (
     
@@ -235,7 +269,7 @@ export default function ManageCodesPage() {
 
         {/* Grid */}
         <Box sx={{ position: "relative", width: "100%", overflowX: "auto" }}>
-          <AdminGrid QRCodes={filtered} handleExpire={handleExpire} />
+          <AdminGrid QRCodes={enriched} handleExpire={handleExpire} />
           {loading && (
             <Box
               sx={{

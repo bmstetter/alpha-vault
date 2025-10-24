@@ -47,13 +47,43 @@ const toIsoOrEmpty = (s: string) => {
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 function computeStatus(row: { startDate?: string | null; endDate?: string | null }) {
-  const startMs = Date.parse(String(row.startDate ?? ""));
-  const endMs = Date.parse(String(row.endDate ?? ""));
-  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return "Invalid";
+  const hasStart = !!row.startDate;
+  const hasEnd = !!row.endDate;
+
+  const startMs = hasStart ? Date.parse(row.startDate!) : null;
+  const endMs = hasEnd ? Date.parse(row.endDate!) : null;
+
   const now = Date.now();
-  if (now < startMs) return "Scheduled";
-  if (now > endMs) return now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired";
-  return "Active";
+
+  // Case 1: No dates at all
+  if (!hasStart && !hasEnd) return "Undated";
+
+  // Case 2: Invalid date format
+  if ((hasStart && Number.isNaN(startMs!)) || (hasEnd && Number.isNaN(endMs!))) {
+    return "Invalid";
+  }
+
+  // Case 3: Only end date
+  if (!hasStart && endMs !== null) {
+    return now > endMs
+      ? (now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired")
+      : "Active";
+  }
+
+  // Case 4: Only start date
+  if (startMs !== null && !hasEnd) {
+    return now < startMs ? "Scheduled" : "Active";
+  }
+
+  // Case 5: Both dates
+  if (startMs !== null && endMs !== null) {
+    if (now < startMs) return "Scheduled";
+    if (now > endMs) return (now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired");
+    return "Active";
+  }
+
+  // Fallback
+  return "Invalid";
 }
 
 export default function AdminGrid({ QRCodes, handleExpire }: Props) {
