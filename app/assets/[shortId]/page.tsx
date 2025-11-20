@@ -240,6 +240,13 @@ export default function AssetPage() {
           fullWidth
           >
             Open Printable Page
+          </Button>         
+        <Button
+        variant="outlined"
+        onClick={() => window.open(`/print/${record.shortId}/custom`, "_blank")}
+        fullWidth
+        >
+         Open Customizable Page
           </Button>
           </Stack>
             <Snackbar
