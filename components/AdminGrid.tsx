@@ -24,7 +24,9 @@ type QRCodeRow = {
   endDate: string;
   context: string;
   access: string;        
-  owner: string;         
+  owner: string; 
+  ownerUsername?: string;
+  createdAt?: string;        
   qrImage: string;
 };
 
@@ -103,7 +105,9 @@ export default function AdminGrid({ QRCodes, handleExpire }: Props) {
         endDate: qr.endDate ?? "",
         context: qr.context ?? "",
         access: (qr as any).access ?? "",        
-        owner: (qr as any).owner ?? "—",         
+        owner: (qr as any).owner ?? "—",   
+        ownerUsername: (qr as any).ownerUsername ?? "",  
+        createdAt: (qr as any).createdAt ?? "",    
         qrImage:
           typeof window !== "undefined"
             ? `${window.location.origin}/validate/${qr.shortId}`
@@ -200,7 +204,7 @@ export default function AdminGrid({ QRCodes, handleExpire }: Props) {
   const onCancelClick = (id: GridRowId) =>
     setRowModesModel((prev) => ({ ...prev, [id]: { mode: GridRowModes.View, ignoreModifications: true } }));
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<QRCodeRow>[] = [
     { field: "shortId", headerName: "ID", flex: 0.5, editable: false },
     {
       field: "text",
@@ -248,22 +252,30 @@ export default function AdminGrid({ QRCodes, handleExpire }: Props) {
       editable: false,
       valueGetter: (_v, row) => (row as any).ownerUsername || (row as any).owner || "—",
     },
+
 {
-  field:"createdAt",
-  headerName: "Created On",
-  flex:0.7,
-  editable:false,
-  
+    field: "ownerUsername",
+    headerName: "Created By",
+    flex: 0.6,
+    editable: false,
+    valueGetter: (_v, row) => (row as any).ownerUsername || (row as any).owner || "—",
+  },
 
-valueFormatter: (p) =>
-    (p as { value?: unknown }).value
-      ? new Date(String((p as { value?: unknown }).value)).toLocaleString()
-      : "—",
-  sortComparator: (a, b) =>
-    Date.parse(String(a ?? 0)) - Date.parse(String(b ?? 0)),
+  // Created On (robust)
+  {
+    field: "createdAt",
+    headerName: "Created On",
+    flex: 0.7,
+    editable: false,
+    
+    valueGetter: (_v, row) => (row as any).createdAt || "",
+    
+    renderCell: (params) =>
+      params.value ? new Date(String(params.value)).toLocaleString() : "—",
+    sortComparator: (a, b) =>
+      Date.parse(String(a || 0)) - Date.parse(String(b || 0)),
+  },
 
-
-},
     {
       field: "actions",
       headerName: "Actions",
