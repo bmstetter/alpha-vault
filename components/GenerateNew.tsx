@@ -17,6 +17,8 @@ import DescriptionIcon from "@mui/icons-material/Description";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
 import Image from "next/image";
 
+
+
 const communityOptions = [
   { label: "ACH" }, { label: "APL" }, { label: "APR" }, { label: "BBV" },
   { label: "CCV" }, { label: "CCI" }, { label: "DVF" }, { label: "ETH" },
@@ -103,6 +105,7 @@ type Category = "url" | "form" | "document/video";
   const handleComplete = async () => {
     try {
       const client = getAmplifyClient();
+
 
       const { data, errors } = await (client as any).mutations.createQrCode({
         text: url.trim(),

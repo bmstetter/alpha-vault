@@ -23,6 +23,7 @@ const schema = a.schema({
     startDate: a.datetime(),
     endDate: a.datetime(),
     owner: a.string(),
+    ownerUsername: a.string(),
     useCase: a.string(),
     scanCount: a.integer(),
   })

@@ -242,13 +242,28 @@ export default function AdminGrid({ QRCodes, handleExpire }: Props) {
 
   
     {
-      field: "owner",
+      field: "ownerUsername",
       headerName: "Created By",
       flex: 0.6,
       editable: false,
-      valueGetter: (_v, row) => (row as any).owner || "—",
+      valueGetter: (_v, row) => (row as any).ownerUsername || (row as any).owner || "—",
     },
+{
+  field:"createdAt",
+  headerName: "Created On",
+  flex:0.7,
+  editable:false,
+  
 
+valueFormatter: (p) =>
+    (p as { value?: unknown }).value
+      ? new Date(String((p as { value?: unknown }).value)).toLocaleString()
+      : "—",
+  sortComparator: (a, b) =>
+    Date.parse(String(a ?? 0)) - Date.parse(String(b ?? 0)),
+
+
+},
     {
       field: "actions",
       headerName: "Actions",

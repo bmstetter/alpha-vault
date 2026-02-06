@@ -26,7 +26,16 @@ export const handler: Schema['createQrCode']['functionHandler'] = async (event) 
     useCase,
   } = event.arguments;
 
-  const owner = (event.identity as any)?.username ?? "unknown";
+  const identity = (event as any)?.identity ?? {};
+  const ownerSub = 
+  identity?.sub ??
+  identity?.claims?.sub ??
+  'unknown-sub';
+  const ownerUsername = identity?.username ??
+  identity?.claims?.['cognito:username'] ??
+  'unknown';
+
+  
   const TABLE = env.QR_CODE_TABLE_NAME;
   const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
@@ -42,7 +51,8 @@ export const handler: Schema['createQrCode']['functionHandler'] = async (event) 
       access,
       startDate,
       endDate,
-      owner,
+      owner: ownerSub,
+      ownerUsername,
       scanCount: 0,
       createdAt: now,
       updatedAt: now,
