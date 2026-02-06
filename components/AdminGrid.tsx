@@ -244,15 +244,6 @@ export default function AdminGrid({ QRCodes, handleExpire }: Props) {
     },
     { field: "context", headerName: "Community", flex: 0.5, editable: true },
 
-  
-    {
-      field: "ownerUsername",
-      headerName: "Created By",
-      flex: 0.6,
-      editable: false,
-      valueGetter: (_v, row) => (row as any).ownerUsername || (row as any).owner || "—",
-    },
-
 {
     field: "ownerUsername",
     headerName: "Created By",
@@ -261,7 +252,6 @@ export default function AdminGrid({ QRCodes, handleExpire }: Props) {
     valueGetter: (_v, row) => (row as any).ownerUsername || (row as any).owner || "—",
   },
 
-  // Created On (robust)
   {
     field: "createdAt",
     headerName: "Created On",
