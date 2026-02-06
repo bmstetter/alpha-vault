@@ -154,7 +154,7 @@ export default function ClientProviders({ children }: { children: React.ReactNod
     >
       {({ user, signOut }) => (
         <>
-          <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="07/28/2025" />
+          <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="02/06/2026" />
           <TopNavBar
             username={user?.signInDetails?.loginId || user?.username || "User"}
             isLoggedIn={!!user}
