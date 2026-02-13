@@ -31,8 +31,8 @@ export const handler: Schema['createQrCode']['functionHandler'] = async (event) 
   identity?.sub ??
   identity?.claims?.sub ??
   'unknown-sub';
-  const ownerUsername = identity?.username ??
-  identity?.claims?.['cognito:username'] ??
+  const ownerUsername =  // identity?.username ??
+  identity?.claims?.[/* 'cognito:username'*/ 'email'] ??
   'unknown';
 
   
