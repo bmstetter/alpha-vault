@@ -8,6 +8,9 @@ import { faPlus, faChartPie, faBriefcase, faHeadset } from "@fortawesome/free-so
 import ClientProviders from "@/components/ClientProviders";
 import Breadcrumb from "@/components/Breadcrumb";
 import Footer from "@/components/Footer";
+import { useAuth } from "@/components/AuthContext";
+import TopNavBar from "@/components/TopNavBar";
+import StagingBar from "@/components/StagingBar";
 
 const tiles = [
   { title: "New", href: "/generatenew", icon: faPlus },
@@ -17,8 +20,19 @@ const tiles = [
 ];
 
 export default function Dashboard() {
+  const { username, isLoggedIn, isAdmin, signOut } = useAuth();
   return (
-<ClientProviders>
+<>
+
+<StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="02/06/2026" />
+
+      <TopNavBar
+        username={username}
+        isLoggedIn={isLoggedIn}
+        isAdmin={isAdmin}
+        onLogout={signOut}
+      />
+
   <Breadcrumb/>
 <Box sx={{ px: 2, py: 4, display: "flex", justifyContent: "center" }}>
   <Box
@@ -59,6 +73,6 @@ export default function Dashboard() {
   </Box>
 </Box>
 <Footer/>
-</ClientProviders>
+</>
   );
 }

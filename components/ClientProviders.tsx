@@ -9,6 +9,8 @@ import TopNavBar from "@/components/TopNavBar";
 import StagingBar from "@/components/StagingBar";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { usePathname } from "next/navigation";
+import { AuthContext } from "./AuthContext";
+
 
   Amplify.configure(outputs);
 
@@ -148,16 +150,18 @@ export default function ClientProviders({ children }: { children: React.ReactNod
       hideSignUp // <- uncomment if your pool is admin-create-only
     >
       {({ user, signOut }) => (
-        <>
-          <StagingBar stagingVersion={1} path={1} release={1.0} lastBuild="02/06/2026" />
-          <TopNavBar
-            username={user?.signInDetails?.loginId || user?.username || "User"}
-            isLoggedIn={!!user}
-            isAdmin={isAdmin}
-            onLogout={signOut}
-          />
+       
+<AuthContext.Provider
+          value={{
+            username: user?.signInDetails?.loginId || user?.username || "User",
+            isLoggedIn: !!user,
+            isAdmin,
+            signOut: signOut ?? (() => {}),
+          }}
+        >
           {children}
-        </>
+        </AuthContext.Provider>
+
       )}
     </Authenticator>
   );

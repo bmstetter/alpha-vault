@@ -10,10 +10,6 @@ import "./app.css";
 // import { Authenticator } from "@aws-amplify/ui-react"; mounted in ClientProviders.tsx
 import "@aws-amplify/ui-react/styles.css";
 import outputs from "@/amplify_outputs.json";
-import StagingBar from "@/components/StagingBar";
-import TopNavBar from "@/components/TopNavBar";
-import Breadcrumb from "@/components/Breadcrumb";
-import Footer from "@/components/Footer";
 import type { ReactNode } from 'react';
 import { CssBaseline , Container } from "@mui/material";
 import ClientProviders from "@/components/ClientProviders";
@@ -25,6 +21,7 @@ export default function RootLayout({children,}: {children: React.ReactNode;}) {
   return (
     <html lang="en">
       <body>    
+        
              <ClientProviders>
                   {children}
             </ClientProviders>
