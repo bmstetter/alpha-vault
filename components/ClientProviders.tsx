@@ -10,12 +10,7 @@ import StagingBar from "@/components/StagingBar";
 import { fetchAuthSession } from "aws-amplify/auth";
 import { usePathname } from "next/navigation";
 
-// Configure Amplify exactly once on the client
-let configured = false;
-if (!configured) {
   Amplify.configure(outputs);
-  configured = true;
-}
 
 /** Small helpers for custom headers/footers on auth steps */
 function BrandHeader({ title }: { title: string }) {
