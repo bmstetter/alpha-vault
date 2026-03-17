@@ -18,6 +18,7 @@ import type { ReactNode } from 'react';
 import { CssBaseline , Container } from "@mui/material";
 import ClientProviders from "@/components/ClientProviders";
 
+Amplify.configure(outputs);
 
 const inter = Inter({ subsets: ["latin"] });
 
