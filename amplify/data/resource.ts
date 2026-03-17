@@ -33,7 +33,7 @@ const schema = a.schema({
       allow.groups(["ADMIN", ]).to(["create", "read", "delete", "update"]), // ADMIN can CRUD all data
       allow.groups(["CREATOR",]).to(["create","read","update",]),
       allow.authenticated().to(['read']), // allow non-owners of qrcodes (aka Users) to read them
-      allow.publicApiKey().to(["read"]),
+      allow.guest().to(["read"]),
     ]),
 
   createQrCode: a
@@ -61,9 +61,9 @@ export const data = defineData({
   schema,
   authorizationModes: {
     defaultAuthorizationMode: "userPool",
-apiKeyAuthorizationMode: {
-  expiresInDays: 30,
-  description: "Public read access for QR code validation",
-},
+// apiKeyAuthorizationMode: {
+//   expiresInDays: 30,
+//   description: "Public read access for QR code validation",
+// },
   },
 });

@@ -26,7 +26,7 @@ try {
 // Signed-in read (your app is private)
 const res = await client.models.QRCode.get(
 { shortId: id },
-{ authMode: "apiKey" }
+{ authMode: "identityPool" }
 );
 const data = res.data;
 
