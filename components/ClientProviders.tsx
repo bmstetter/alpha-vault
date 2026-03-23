@@ -63,9 +63,16 @@ export default function ClientProviders({ children }: { children: React.ReactNod
     };
   }, [isPublic]);
   
+  
+React.useEffect(() => {
+  if (isPublic) {
+    fetchAuthSession().catch(() => {});
+  }
+}, [isPublic]);
+
   if(isPublic){
     return <>{children}</>;
-
+  
   }
 
   return (
