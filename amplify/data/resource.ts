@@ -59,11 +59,11 @@ const schema = a.schema({
 // IMPORTANT: switch default auth mode to userPool
 export const data = defineData({
   schema,
-  authorizationModes: {
-    defaultAuthorizationMode: "userPool",
+  // authorizationModes: {
+  //   defaultAuthorizationMode: "userPool",
 // apiKeyAuthorizationMode: {
 //   expiresInDays: 30,
 //   description: "Public read access for QR code validation",
 // },
-  },
+ // },
 });
