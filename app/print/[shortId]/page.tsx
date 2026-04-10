@@ -6,7 +6,6 @@ import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import { Box, Typography, Stack, Button, Chip, Snackbar, Alert } from "@mui/material";
 import QRCode from "qrcode";
-import { AuthenticationMode } from "aws-cdk-lib/aws-eks";
 import { Amplify } from "aws-amplify";
 import outputs from "@/amplify_outputs.json";
 
@@ -87,7 +86,7 @@ return(
     Scan with your phone to validate!
 </Typography>
 <Typography variant = "body1" display="block" sx = {{ mt: 4}}>
-    <strong>URL: </strong> {record.text}
+    <strong>URL: </strong> {record.targetUrl}
 </Typography>
 
 <Box sx={{ mt: 4 }}>

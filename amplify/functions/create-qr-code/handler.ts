@@ -17,7 +17,7 @@ const MAX_ATTEMPTS = 5;
 
 export const handler: Schema['createQrCode']['functionHandler'] = async (event) => {
   const {
-    text,
+    targetUrl,
     category,
     context,
     access,
@@ -45,7 +45,8 @@ export const handler: Schema['createQrCode']['functionHandler'] = async (event) 
     const now = new Date().toISOString();
     const item = {
       shortId,
-      text,
+      targetUrl,
+      status: 'active',
       category,
       context,
       access,

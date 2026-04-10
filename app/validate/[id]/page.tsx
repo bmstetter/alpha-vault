@@ -5,7 +5,6 @@ import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import { fetchAuthSession } from "aws-amplify/auth";
 // import { record } from "@aws-amplify/analytics"; // v6 modular analytics
 
 
@@ -24,12 +23,10 @@ let cancelled = false;
 
 (async () => {
 try {
-  // temporary addition to test and see if we can fix clicking issue with authorized users
-await fetchAuthSession({forceRefresh: true})
 // Signed-in read (your app is private)
 const res = await client.models.QRCode.get(
 { shortId: id },
-{ authMode: "identityPool" }
+{ authMode: "userPool" }
 );
 const data = res.data;
 
@@ -79,7 +76,7 @@ if (data.endDate) {
 // }
 
 
-if (!cancelled) window.location.replace(data.text);
+if (!cancelled) window.location.replace(data.targetUrl);
 } catch (err) {
 console.error("Error validating QR code:", err);
 router.replace("/error");

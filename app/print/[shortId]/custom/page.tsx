@@ -441,7 +441,7 @@ return (
 >
   <img
     src={qrDataUrl}
-    alt={`QR Code for ${record.text}`}
+    alt={`QR Code for ${record.targetUrl}`}
     width={layoutOptions.qrSize}
     height={layoutOptions.qrSize}
     style={{ display: "block" }}
@@ -477,7 +477,7 @@ return (
 )}
 {layoutOptions.showUrlText && (
             <Typography variant="body1" display="block" sx={{ mt: 4, wordBreak: "break-all", fontFamily: layoutOptions.fontFamily }}>
-              <strong>URL:</strong> {record.text}
+              <strong>URL:</strong> {record.targetUrl}
             </Typography>
 )}
             <Box sx={{ mt: 4 }}>
