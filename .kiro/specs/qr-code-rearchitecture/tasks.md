@@ -32,13 +32,13 @@ Stabilize the current management app by evolving the data model (`text` → `tar
     - `isValidShortId(s: string): boolean` — accepts exactly 6 alphanumeric base-36 characters `[0-9A-Za-z]`
     - _Requirements: 1.6, 2.2, 2.3, 14.1, 14.5_
 
-  - [ ]* 3.2 Write unit tests for validators in `tests/unit/validators.test.ts`
+  - [x] 3.2 Write unit tests for validators in `tests/unit/validators.test.ts`
     - `isValidTargetUrl`: valid http/https URLs pass; ftp/javascript/empty/non-URL strings fail; boundary cases (no scheme, trailing slash)
     - `isValidStatus`: `'active'` and `'inactive'` pass; all other strings fail including `'Active'`, `'INACTIVE'`, empty string
     - `isValidShortId`: 6-char alphanumeric strings pass; 5-char, 7-char, empty, special characters fail
     - _Requirements: 2.2, 2.3, 1.6, 14.1_
 
-  - [ ]* 3.3 Write property-based tests for validators in `tests/property/validators.property.test.ts`
+  - [x] 3.3 Write property-based tests for validators in `tests/property/validators.property.test.ts`
     - **Property 5: ShortId Validation** — generate strings of exactly 6 chars from `[0-9A-Za-z]` and assert `isValidShortId` returns `true`; generate strings with wrong length or invalid chars and assert `false`
     - **Validates: Requirements 2.2**
     - **Property 6: TargetUrl Validation** — generate well-formed HTTP/HTTPS URLs and assert `isValidTargetUrl` returns `true`; generate non-HTTP/HTTPS strings and assert `false`
@@ -62,7 +62,7 @@ Stabilize the current management app by evolving the data model (`text` → `tar
     - Priority: `inactive` (stored) > `not-started` (future startDate) > `expired` (past endDate) > `active`
     - _Requirements: 1.7, 1.8, 2.6, 14.6_
 
-  - [ ]* 4.2 Write unit tests for `deriveEffectiveStatus` in `tests/unit/status-derivation.test.ts`
+  - [x] 4.2 Write unit tests for `deriveEffectiveStatus` in `tests/unit/status-derivation.test.ts`
     - `inactive` stored status always returns `'inactive'` regardless of dates
     - `active` with no dates returns `'active'`
     - `active` with future startDate returns `'not-started'`
@@ -73,7 +73,7 @@ Stabilize the current management app by evolving the data model (`text` → `tar
     - Boundary: endDate exactly equal to `now` returns `'expired'`
     - _Requirements: 1.7, 1.8, 14.6_
 
-  - [ ]* 4.3 Write property-based tests for `deriveEffectiveStatus` in `tests/property/status-derivation.property.test.ts`
+  - [x] 4.3 Write property-based tests for `deriveEffectiveStatus` in `tests/property/status-derivation.property.test.ts`
     - **Property 4: Effective Status Derivation** — generate random `(status, startDate, endDate, now)` tuples and assert the priority rules hold for all combinations
     - **Validates: Requirements 1.7, 1.8, 2.6**
 
