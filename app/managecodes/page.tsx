@@ -31,7 +31,8 @@ const localDateLower = (raw: string | null | undefined) => {
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 const computeStatus = (item: QR) => {
-const now = Date.now();
+  if (item.status === 'inactive') return 'Inactive' as const;
+  const now = Date.now();
   const startMs = Date.parse(String(item.startDate ?? ""));
   const endMs = Date.parse(String(item.endDate ?? ""));
 
@@ -95,7 +96,7 @@ export default function ManageCodesPage() {
           const shortId = (item.shortId ?? "").toLowerCase();
           const category = (item.category ?? "").toLowerCase();
           const context = (item.context ?? "").toLowerCase();
-          const urlText = (item.text ?? "").toLowerCase();
+          const urlText = (item.targetUrl ?? "").toLowerCase();
 
           const startRaw = item.startDate ?? "";
           const endRaw = item.endDate ?? "";

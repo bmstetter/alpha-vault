@@ -38,9 +38,9 @@ export default function EditQRCodePage() {
       <Typography variant="h5" gutterBottom>Edit QR Code</Typography>
       <TextField
         fullWidth
-        label="Text (URL)"
-        value={form.text}
-        onChange={(e) => handleChange("text", e.target.value)}
+        label="Destination URL"
+        value={form.targetUrl}
+        onChange={(e) => handleChange("targetUrl", e.target.value)}
         sx={{ mb: 2 }}
       />
       <TextField

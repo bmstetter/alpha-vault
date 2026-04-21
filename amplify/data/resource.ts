@@ -16,7 +16,7 @@ export type Schema = ClientSchema<typeof schema>;
 const schema = a.schema({
   QRCode: a.model({
     shortId: a.string().required(), // backend generated
-    text: a.string().required(),
+    targetUrl: a.string().required(),
     category: a.string().required(),
     context: a.string(),
     access: a.string(),
@@ -26,6 +26,9 @@ const schema = a.schema({
     ownerUsername: a.string(),
     useCase: a.string(),
     scanCount: a.integer(),
+    status: a.string().required(),
+    createdAt: a.datetime(),
+    updatedAt: a.datetime(),
   })
     .identifier(['shortId']) // makes the shortId the UUID
     .authorization((allow) => [
@@ -39,7 +42,7 @@ const schema = a.schema({
   createQrCode: a
     .mutation()
     .arguments({
-      text: a.string().required(),
+      targetUrl: a.string().required(),
       category: a.string().required(),
       context: a.string(),
       access: a.string(),

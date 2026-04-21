@@ -7,6 +7,7 @@ import type { Schema } from "@/amplify/data/resource";
 import { Box, Typography, Stack, Button, Chip, Snackbar, Alert } from "@mui/material";
 import QRCode from "qrcode";
 import Image from "next/image";
+import { deriveEffectiveStatus } from "@/lib/deriveEffectiveStatus";
 
 const client = generateClient<Schema>();
 
@@ -85,16 +86,8 @@ export default function AssetPage() {
   }
 
   // Compute status chip
-  const startMs = Date.parse(String(record.startDate));
-  const endMs = Date.parse(String(record.endDate));
-  const now = Date.now();
-
-  let status: "not-started" | "active" | "expired" | "invalid" = "invalid";
-  if (!Number.isNaN(startMs) && !Number.isNaN(endMs)) {
-    if (now < startMs) status = "not-started";
-    else if (now > endMs) status = "expired";
-    else status = "active";
-  }
+  const storedStatus = (record.status ?? 'active') as 'active' | 'inactive';
+  const status = deriveEffectiveStatus(storedStatus, record.startDate, record.endDate);
 
   const validatorPath = `/validate/${record.shortId}`;
   const validatorUrl =
@@ -161,7 +154,7 @@ export default function AssetPage() {
                 ? "Not started"
                 : status === "expired"
                 ? "Expired"
-                : "No Dates Provided"
+                : "Inactive"
             }
             color={status === "active" ? "success" : status === "expired" ? "warning" : "default"}
           />
@@ -171,7 +164,7 @@ export default function AssetPage() {
           <Typography><strong>{record.access}</strong> </Typography>
           <Typography><strong>ID:</strong> {record.shortId}</Typography>
           <Typography sx={{ wordBreak: "break-word" }}>
-            <strong>Destination URL:</strong> {record.text}
+            <strong>Destination URL:</strong> {record.targetUrl}
           </Typography>
           <Typography><strong>Category:</strong> {record.category}</Typography>
           <Typography>

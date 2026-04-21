@@ -108,7 +108,7 @@ type Category = "url" | "form" | "document/video";
 
 
       const { data, errors } = await (client as any).mutations.createQrCode({
-        text: url.trim(),
+        targetUrl: url.trim(),
         category: category as Category,
         context: community.trim() || undefined,
         access,
