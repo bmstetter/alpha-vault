@@ -4,12 +4,8 @@ import * as React from "react";
 import { useParams, useRouter} from "next/navigation";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
-import { Box, Typography, Stack, Button, Chip, Snackbar, Alert } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import QRCode from "qrcode";
-import { Amplify } from "aws-amplify";
-import outputs from "@/amplify_outputs.json";
-
-Amplify.configure(outputs); //May need to add this for now to test since adding seperate layout files
 
 export default function PrintPage() {
     const { shortId } = useParams() as { shortId : string };

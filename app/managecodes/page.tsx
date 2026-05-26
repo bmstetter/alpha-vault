@@ -14,6 +14,8 @@ import ClearIcon from "@mui/icons-material/Clear";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { deriveGridDisplayStatus } from "@/lib/deriveEffectiveStatus";
+import type { QRCodeStatus } from "@/lib/deriveEffectiveStatus";
 
 type QR = Schema["QRCode"]["type"];
 const notNull = <T,>(x: T | null | undefined): x is T => x != null;
@@ -26,35 +28,6 @@ const localDateLower = (raw: string | null | undefined) => {
   } catch {
     return "";
   }
-};
-
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-
-const computeStatus = (item: QR) => {
-  if (item.status === 'inactive') return 'Inactive' as const;
-  const now = Date.now();
-  const startMs = Date.parse(String(item.startDate ?? ""));
-  const endMs = Date.parse(String(item.endDate ?? ""));
-
-  if((item.startDate && Number.isNaN(startMs!)) || (item.endDate && Number.isNaN(endMs!))){
-    return "Invalid" as const;
-  }
-
- if (!startMs && !endMs) return "Undated" as const;
-
- if(!startMs && endMs){
-  return now > endMs ? (now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired")
-    : "Active";
- }
- if(startMs && !endMs){
-  return now < startMs ? "Scheduled" : "Active";
- }
- if(startMs && endMs){
-  if (now < startMs) return "Scheduled";
-  if (now > endMs) return (now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired");
-  return "Active";
- }
-  return "Invalid" as const;
 };
 
 export default function ManageCodesPage() {
@@ -122,7 +95,11 @@ export default function ManageCodesPage() {
     
 if (statusFilter === "active") {
     return searched.filter((i) => {
-      const status = computeStatus(i);
+      const status = deriveGridDisplayStatus(
+        (i.status === 'inactive' ? 'inactive' : 'active') as QRCodeStatus,
+        i.startDate,
+        i.endDate
+      );
       return status === "Active" || status === "Undated"; 
     });
   }
@@ -130,7 +107,11 @@ if (statusFilter === "active") {
     // "inactive": Scheduled, Expired, Archived, Invalid
     
 return searched.filter((i) => {
-    const status = computeStatus(i);
+    const status = deriveGridDisplayStatus(
+      (i.status === 'inactive' ? 'inactive' : 'active') as QRCodeStatus,
+      i.startDate,
+      i.endDate
+    );
     return status !== "Active" && status !== "Undated";
   });
 }, [allQrs, query, statusFilter]);
@@ -173,7 +154,11 @@ return searched.filter((i) => {
   
 const enriched = filtered.map((qr) => ({
   ...qr,
-  status: computeStatus(qr),
+  status: deriveGridDisplayStatus(
+    (qr.status === 'inactive' ? 'inactive' : 'active') as QRCodeStatus,
+    qr.startDate,
+    qr.endDate
+  ),
 }));
 
 
@@ -237,15 +222,6 @@ const enriched = filtered.map((qr) => ({
             onChange={(_, v) => setStatusFilter((v ?? "all") as "all" | "active" | "inactive")}
             sx={{ flexShrink: 0, flexWrap: "nowrap", ml: { sm: 1 } }}
           >
-            {/* <ToggleButton
-              value="all"
-              size="small"
-              ref={(el) => { tbRefs.current[0] = el; }}     // <-- return void
-              sx={{ minWidth: tbMinWidth, whiteSpace: "nowrap", px: 2 }}
-            >
-              ALL
-            </ToggleButton> */}
-
             <ToggleButton
               value="active"
               size="small"

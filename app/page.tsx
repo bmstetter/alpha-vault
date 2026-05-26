@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Box, Card, CardContent, Typography, Button, Stack } from "@mui/material"; 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faChartPie, faBriefcase, faHeadset } from "@fortawesome/free-solid-svg-icons";
-import ClientProviders from "@/components/ClientProviders";
 import Breadcrumb from "@/components/Breadcrumb";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/components/AuthContext";

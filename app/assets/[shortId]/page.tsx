@@ -31,7 +31,7 @@ export default function AssetPage() {
       try {
         const res = await client.models.QRCode.get(
           { shortId },
-          { authMode: "userPool" } // keep if your Data is private
+          { authMode: "userPool" }
         );
         if (!cancelled) setRecord(res.data ?? null);
       } catch (e: any) {
@@ -43,7 +43,6 @@ export default function AssetPage() {
     return () => { cancelled = true; };
   }, [shortId]);
 
-  // Build & render the validator QR once we have the record
   React.useEffect(() => {
     if (!record) return;
     let cancelled = false;
@@ -85,8 +84,7 @@ export default function AssetPage() {
     );
   }
 
-  // Compute status chip
-  const storedStatus = (record.status ?? 'active') as 'active' | 'inactive';
+  const storedStatus = (record.status ?? "active") as "active" | "inactive";
   const status = deriveEffectiveStatus(storedStatus, record.startDate, record.endDate);
 
   const validatorPath = `/validate/${record.shortId}`;
@@ -94,7 +92,7 @@ export default function AssetPage() {
     typeof window !== "undefined"
       ? `${window.location.origin}${validatorPath}`
       : validatorPath;
-  
+
   const handleCopyQRCode = async () => {
     if (!qrDataUrl) {
       setSnack({ open: true, message: "No QR code to copy.", severity: "info" });
@@ -151,17 +149,17 @@ export default function AssetPage() {
               status === "active"
                 ? "Active"
                 : status === "not-started"
-                ? "Not started"
-                : status === "expired"
-                ? "Expired"
-                : "Inactive"
+                  ? "Not started"
+                  : status === "expired"
+                    ? "Expired"
+                    : "Inactive"
             }
             color={status === "active" ? "success" : status === "expired" ? "warning" : "default"}
           />
         </Stack>
 
         <Box>
-          <Typography><strong>{record.access}</strong> </Typography>
+          <Typography><strong>{record.access}</strong></Typography>
           <Typography><strong>ID:</strong> {record.shortId}</Typography>
           <Typography sx={{ wordBreak: "break-word" }}>
             <strong>Destination URL:</strong> {record.targetUrl}
@@ -211,38 +209,39 @@ export default function AssetPage() {
             <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
               Scan to Open (Validated)
             </Typography>
-            </Box>
-          </Stack>
+          </Box>
+
           <Stack
             spacing={1}
             sx={{
-              // full width on phones; match QR box width on sm+ screens
-              width: { xs: "100%", sm: 224 },   // 192 QR + 32 padding
+              width: { xs: "100%", sm: 224 },
               alignSelf: { xs: "stretch", sm: "flex-start" },
             }}
-                >
-        <Button variant="outlined" onClick={handleCopyQRCode} fullWidth>
-          Copy QR Code
-        </Button>
-        <Button variant="outlined" onClick={handleDownloadClick} fullWidth>
-          Download QR Code
-        </Button>
-        <Button
-        variant= "outlined" onClick = {() => window.open(`/print/${record.shortId}`, 
-          "_blank")}
-          fullWidth
           >
-            Open Printable Page
-          </Button>         
-        <Button
-        variant="outlined"
-        onClick={() => window.open(`/print/${record.shortId}/custom`, "_blank")}
-        fullWidth
-        >
-         Open Customizable Page
-          </Button>
+            <Button variant="outlined" onClick={handleCopyQRCode} fullWidth>
+              Copy QR Code
+            </Button>
+            <Button variant="outlined" onClick={handleDownloadClick} fullWidth>
+              Download QR Code
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => window.open(`/print/${record.shortId}`, "_blank")}
+              fullWidth
+            >
+              Open Printable Page
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={() => window.open(`/print/${record.shortId}/custom`, "_blank")}
+              fullWidth
+            >
+              Open Customizable Page
+            </Button>
           </Stack>
-            <Snackbar
+        </Stack>
+
+        <Snackbar
           open={snack.open}
           autoHideDuration={3000}
           onClose={() => setSnack((s) => ({ ...s, open: false }))}

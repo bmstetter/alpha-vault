@@ -25,12 +25,8 @@ import {
   Divider
 } from "@mui/material";
 import QRCode from "qrcode";
-import { Amplify } from "aws-amplify";
-import outputs from "@/amplify_outputs.json";
 
 
-
-Amplify.configure(outputs);
 
 export default function CustomPrintPage() {
   type ImagePlacement = "none" | "top" | "qr";

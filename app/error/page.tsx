@@ -1,5 +1,13 @@
-import React from 'react';
+import React from "react";
+import ErrorTemplate from "@/components/ErrorTemplate";
 
 export default function Error() {
-  return <h1>Error Template</h1>;
-};
+  return (
+    <ErrorTemplate
+      title="Something Went Wrong"
+      message="An unexpected error occurred. Please try again later."
+      action="Return Home"
+      actionUrl="/"
+    />
+  );
+}

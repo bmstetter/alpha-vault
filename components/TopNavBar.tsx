@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faHeadset, faUserShield, faArrowRight, faBriefcase, faQrcode, faUser, faTableColumns, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faUserShield, faArrowRight, faUser, faTableColumns } from "@fortawesome/free-solid-svg-icons";
 
 type TopNavBarProps = {
   username: string;
@@ -33,21 +33,6 @@ export default function TopNavBar({ username, isLoggedIn, isAdmin = false, onLog
             <FontAwesomeIcon icon={faTableColumns} fixedWidth style={{ lineHeight: 1 }} />
             <span className="link-text">Dashboard</span>
           </Link>
-
-          {/* <Link href="/generatenew" className="nav-link">
-            <FontAwesomeIcon icon={faPlus} fixedWidth style={{ lineHeight: 1 }} />
-            <span className="link-text">New</span>
-          </Link>
-
-          <Link href="/managecodes" className="nav-link">
-            <FontAwesomeIcon icon={faBriefcase} fixedWidth style={{ lineHeight: 1 }} />
-            <span className="link-text">Manage QR Codes</span>
-          </Link> */}
-
-          {/* <Link href="/support" className="nav-link">
-            <FontAwesomeIcon icon={faHeadset} fixedWidth style={{ lineHeight: 1 }} />
-            <span className="link-text">Support</span>
-          </Link> */}
 
           {isAdmin ? (
             <Link href="/admin" className="nav-link">

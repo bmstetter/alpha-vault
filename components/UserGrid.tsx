@@ -3,12 +3,14 @@
 import * as React from "react";
 import {
   DataGrid, GridColDef, GridRowModel,
-  GridRowModesModel,  GridRowModes, GridRowId
+  GridRowModesModel, GridRowModes
 } from "@mui/x-data-grid";
 import { Box, Button, Stack } from "@mui/material";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "@/amplify/data/resource";
 import { useRouter } from "next/navigation";
+import { deriveGridDisplayStatus } from "@/lib/deriveEffectiveStatus";
+import type { QRCodeStatus } from "@/lib/deriveEffectiveStatus";
 
 type Props = {
   QRCodes: (Schema["QRCode"]["type"] | null | undefined)[];
@@ -19,7 +21,7 @@ type Props = {
 type QRCodeRow = {
   id: string;
   shortId: string;
-  text: string;
+  targetUrl: string;
   category: string;
   startDate: string;
   endDate: string;
@@ -46,15 +48,6 @@ const toIsoOrEmpty = (s: string) => {
 };
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-function computeStatus(row: { startDate?: string | null; endDate?: string | null }) {
-  const startMs = Date.parse(String(row.startDate ?? ""));
-  const endMs = Date.parse(String(row.endDate ?? ""));
-  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return "Invalid";
-  const now = Date.now();
-  if (now < startMs) return "Scheduled";
-  if (now > endMs) return now - endMs > THIRTY_DAYS_MS ? "Archived" : "Expired";
-  return "Active";
-}
 
 export default function UserGrid({ QRCodes, handleExpire }: Props) {
   const [rows, setRows] = React.useState<QRCodeRow[]>([]);
@@ -67,7 +60,7 @@ export default function UserGrid({ QRCodes, handleExpire }: Props) {
       .map((qr) => ({
         id: qr.shortId,
         shortId: qr.shortId,
-        text: qr.text,
+        targetUrl: qr.targetUrl,
         category: qr.category ?? "",
         startDate: qr.startDate ?? "",
         endDate: qr.endDate ?? "",
@@ -85,16 +78,16 @@ export default function UserGrid({ QRCodes, handleExpire }: Props) {
     const updated: QRCodeRow = {
       id: String(newRow.id ?? oldRow.id),
       shortId: String(newRow.shortId ?? oldRow.shortId),
-      text: String(newRow.text ?? oldRow.text ?? ""),
+      targetUrl: String(newRow.targetUrl ?? oldRow.targetUrl ?? ""),
       category: String(newRow.category ?? oldRow.category ?? ""),
       startDate: String(newRow.startDate ?? oldRow.startDate ?? ""),
       endDate: String(newRow.endDate ?? oldRow.endDate ?? ""),
       context: String(newRow.context ?? oldRow.context ?? ""),
-      access: String(newRow.context ?? oldRow.context ?? "—"),
+      access: String(newRow.access ?? oldRow.access ?? "—"),
       qrImage: String(newRow.qrImage ?? oldRow.qrImage ?? ""),
     };
 
-    if (!isHttpUrl(updated.text)) {
+    if (!isHttpUrl(updated.targetUrl)) {
       return Promise.reject("URL must start with http or https");
     }
     if (!isAllowedCategory(updated.category)) {
@@ -112,7 +105,7 @@ export default function UserGrid({ QRCodes, handleExpire }: Props) {
       await client.models.QRCode.update(
         {
           ...got.data,
-          text: updated.text.trim(),
+          targetUrl: updated.targetUrl.trim(),
           category: updated.category,
           startDate: isoStart || undefined,
           endDate: isoEnd || undefined,
@@ -164,15 +157,10 @@ export default function UserGrid({ QRCodes, handleExpire }: Props) {
     }
   };
 
-  const onSaveClick = (id: GridRowId) =>
-    setRowModesModel((prev) => ({ ...prev, [id]: { mode: GridRowModes.View } }));
-  const onCancelClick = (id: GridRowId) =>
-    setRowModesModel((prev) => ({ ...prev, [id]: { mode: GridRowModes.View, ignoreModifications: true } }));
-
   const columns: GridColDef[] = [
     { field: "shortId", headerName: "ID", flex: 0.5, editable: false },
     {
-      field: "text",
+      field: "targetUrl",
       headerName: "URL",
       flex: 1.25,
       editable: true,
@@ -204,7 +192,10 @@ export default function UserGrid({ QRCodes, handleExpire }: Props) {
       field: "status",
       headerName: "Status",
       flex: 0.5,
-      valueGetter: (_value: unknown, row: any) => computeStatus(row),
+      valueGetter: (_value: unknown, row: any) => {
+        const storedStatus = row.status === 'inactive' ? 'inactive' : 'active';
+        return deriveGridDisplayStatus(storedStatus as QRCodeStatus, row.startDate, row.endDate);
+      },
       sortComparator: (a, b) => String(a).localeCompare(String(b)),
     },
     {

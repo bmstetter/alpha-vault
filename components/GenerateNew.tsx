@@ -6,16 +6,19 @@ import getAmplifyClient from "@/lib/amplify-clients";
 import {
   Button, Box, Typography,
   Stack, TextField, Autocomplete,
-  FormControl, InputLabel, OutlinedInput, FormControlLabel, Checkbox, ToggleButtonGroup, ToggleButton
+  FormControl, InputLabel, OutlinedInput, FormControlLabel, Checkbox, ToggleButtonGroup, ToggleButton,
+  Dialog, DialogTitle, DialogContent, DialogActions
 } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { useRouter } from "next/navigation";
 import LinkIcon from "@mui/icons-material/Link";
+
+
+
 import DescriptionIcon from "@mui/icons-material/Description";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
-import Image from "next/image";
 
 
 
@@ -62,10 +65,7 @@ export default function GenerateNew({ onQRCodeCreated }: Props) {
   const [useExpirationDate, setUseExpirationDate] = useState(false);
 
 const [category, setCategory] = useState<Category | "">("");
-const [useCase, setUseCase] = useState<String>("");
-
-
-type Category = "url" | "form" | "document/video";
+const [useCase, setUseCase] = useState<string>("");
 
 
   const handleCategoryChange = (
@@ -363,111 +363,59 @@ type Category = "url" | "form" | "document/video";
     </main>
 
     {/* Message Modal */}
-    {showMessageBox && (
-      <>
-        <Box
-          sx={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            backgroundColor: "rgba(0, 0, 0, 0.4)",
-            zIndex: 1299,
-          }}
-        />
-        <Box
-          sx={{
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            backgroundColor: "background.paper",
-            boxShadow: 3,
-            padding: 2,
-            borderRadius: 1,
-            zIndex: 1300,
-            minWidth: 300,
-            textAlign: "center",
-          }}
-          role="alertdialog"
-          aria-modal="true"
+    <Dialog
+      open={showMessageBox}
+      onClose={() => setShowMessageBox(false)}
+      aria-labelledby="message-dialog-title"
+    >
+      <DialogContent>
+        <Typography>{messageText}</Typography>
+      </DialogContent>
+      <DialogActions>
+        <Button
+          onClick={() => setShowMessageBox(false)}
+          autoFocus
+          variant="contained"
+          fullWidth
         >
-          <Typography>{messageText}</Typography>
-          <Button
-            onClick={() => setShowMessageBox(false)}
-            autoFocus
-            sx={{ mt: 2 }}
-            variant="contained"
-            fullWidth
-          >
-            OK
-          </Button>
-        </Box>
-      </>
-    )}
+          OK
+        </Button>
+      </DialogActions>
+    </Dialog>
 
     {/* Success Modal */}
-      {/* Success modal */}
-    {showSuccessModal && (
-      <>
-        <Box
-          sx={{
-            position: "fixed",
-            inset: 0,
-            bgcolor: "rgba(0,0,0,0.4)",
-            zIndex: 1400,
+    <Dialog
+      open={showSuccessModal}
+      onClose={() => setShowSuccessModal(false)}
+      aria-labelledby="qr-saved-title"
+    >
+      <DialogTitle id="qr-saved-title">QR Code Saved</DialogTitle>
+      <DialogContent>
+        <Typography variant="body2" sx={{ mb: 2 }}>
+          {createdShort
+            ? `ID: ${createdShort}`
+            : "Your QR code has been saved successfully."}
+        </Typography>
+      </DialogContent>
+      <DialogActions sx={{ flexDirection: "column", gap: 1, px: 3, pb: 2 }}>
+        <Button
+          variant="contained"
+          onClick={() => {
+            if (createdShort) router.push(`/assets/${createdShort}`);
           }}
-        />
-        {/* <Typography>QR Code created with ID: {createdShort}</Typography> */}
-        <Box
-          sx={{
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            bgcolor: "background.paper",
-            boxShadow: 4,
-            p: 3,
-            borderRadius: 1,
-            zIndex: 1401,
-            minWidth: 320,
-            textAlign: "center",
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="qr-saved-title"
+          fullWidth
         >
-          <Typography id="qr-saved-title" variant="h6" gutterBottom>
-            QR Code Saved
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            {createdShort
-              ? `ID: ${createdShort}`
-              : "Your QR code has been saved successfully."}
-          </Typography>
-
-          <Stack spacing={1}>
-            <Button
-              variant="contained"
-              onClick={() => {
-                if (createdShort) router.push(`/assets/${createdShort}`);
-              }}
-              fullWidth
-            >
-              Visit Asset Page
-            </Button>
-            <Button
-              variant="outlined"
-              onClick={() => setShowSuccessModal(false)}
-              fullWidth
-            >
-              Exit
-            </Button>
-          </Stack>
-        </Box>
-      </>
-    )}
+          Visit Asset Page
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() => setShowSuccessModal(false)}
+          fullWidth
+        >
+          Exit
+        </Button>
+      </DialogActions>
+    </Dialog>
   </>
 );
 }

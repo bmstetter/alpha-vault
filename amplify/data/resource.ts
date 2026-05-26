@@ -5,14 +5,6 @@ import { createQrCodeFunction } from "../functions/create-qr-code/resource";
 
 export type Schema = ClientSchema<typeof schema>;
 
-// Moved this to the resource file for the function
-// const createQrCodeFunction = defineFunction({
-//   entry: './create-qr-code/handler.ts',
-//   environment: {
-//     QR_TABLE: 'QRCode',
-//   },
-// });
-
 const schema = a.schema({
   QRCode: a.model({
     shortId: a.string().required(), // backend generated
@@ -59,14 +51,6 @@ const schema = a.schema({
 
 
 
-// IMPORTANT: switch default auth mode to userPool
 export const data = defineData({
   schema,
-  // authorizationModes: {
-  //   defaultAuthorizationMode: "userPool",
-// apiKeyAuthorizationMode: {
-//   expiresInDays: 30,
-//   description: "Public read access for QR code validation",
-// },
- // },
 });
